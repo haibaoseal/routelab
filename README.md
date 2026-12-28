@@ -18,8 +18,8 @@ python3 -B tools/wait_gate.py --published fit_5 --max-delayed-bp 200 --max-over-
 
 下载仓库后可直接双击两个 HTML 文件，均无需服务端或密钥。
 
-- [RouteLab Shadow](RouteLab-Shadow.html) 查看真实轨迹汇总。选中 5% 借用额度，比较先到可放入、预测短作业和 K2，再对照受损作业数。
-- [RouteLab Dispatch](RouteLab-Dispatch.html) 导入有交期和权重的单机 CSV，比较当前可见任务与完整清单，检查逐单保护的代价。请勿把多节点 GPU 日志直接作为单机订单导入。
+- [RouteLab Shadow](RouteLab-Shadow.html) 查看真实轨迹汇总。默认 5% 借用额度下，进入「风险复核」查看 Saturn 和 Venus 为何未通过。按集群筛选，调整上限并导出复核 JSON。判定只适用于选中的样本。
+- [RouteLab Dispatch](RouteLab-Dispatch.html) 导入有交期和权重的单机 CSV，比较当前可见任务与完整清单。在「逐单影响」中筛选变差的工单，点击编号定位排程，再启用逐单保护重算。筛选不会裁剪导出清单。请勿把多节点 GPU 日志直接作为单机订单导入。
 
 快速验证只需 Python 3.10+ 标准库。以下命令在仓库根目录运行，输出目录须为新目录。
 

@@ -44,10 +44,18 @@ textarea{width:100%;height:255px;margin:14px 0;border:1px solid var(--line);padd
 @media(max-width:1060px){.cols{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr);row-gap:12px}main,header>div{padding-inline:18px}.kpis>div:nth-child(2){border:none}}
 @media(max-width:780px){.grid{grid-template-columns:1fr}aside.block{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}aside h2,aside>.piece:last-child{grid-column:1/-1}aside>.piece{padding:7px 0}main,header>div{padding-inline:12px}.block{padding:14px}.kpis{padding:14px 0}.kpis>div{padding:0 14px}.lane{grid-template-columns:65px 1fr 52px;gap:4px;font-size:12px}.axis{margin:5px 56px 0 69px}.kpis strong{font-size:25px}.nav{gap:6px}.nav span{display:none}.nav button{padding:7px 10px}#choice{width:100%;max-width:none}}
 @media(max-width:460px){aside.block{display:block}.brand{font-size:18px}.brand span{font-size:13px}.kpis small{font-size:12px}}
+.block,.tab,button,select,dialog,.detail,.tag{border-radius:4px}
+header a{color:#dbeae7;text-decoration:none;font-size:13px}header a:hover{text-decoration:underline}
+.impact{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}
+.impact input,.impact select{flex:1;min-width:108px;width:100%;font:inherit;font-size:13px;
+color:inherit;padding:7px 8px;border:1px solid #cad7d5;border-radius:4px}
+#impactCount{font-size:13px;color:var(--mute)}#changes tr:has([aria-current]){background:#eaf5f1}
+button:focus-visible,a:focus-visible{outline:3px solid #549b89;outline-offset:2px}
+@media(max-width:460px){.nav button{font-size:12px;padding:7px}.nav{gap:7px}.brand span{padding-left:8px}}
 </style></head>
 <body>
 <header><div><div class="brand"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6 7H19a6 6 0 0 1 0 12H11a4 4 0 1 0 0 8H25" stroke="#adead1" stroke-width="3.4"/><circle cx="6" cy="7" r="4" fill="#fff"/><circle cx="25" cy="27" r="3.8" fill="#fff"/></svg>RouteLab <span>单机调度回放台</span></div>
-<div class="nav"><span>离线计算 · 数据仅在本页使用</span><button id="template">下载示例</button><button id="edit">导入或编辑 CSV</button><button id="export" class="primary">导出排程 ↓</button></div></div></header>
+<div class="nav"><a href="RouteLab-Shadow.html">集群回放 ↗</a><span>本地计算</span><button id="template">下载示例</button><button id="edit">导入或编辑 CSV</button><button id="export" class="primary">导出排程 ↓</button></div></div></header>
 <main>
 <div class="row"><div><h1 id="title">工单回放</h1><p id="note" class="muted"></p></div>
 <select aria-label="切换场景" id="choice"><option value="demo">演示 · 12 件订单</option><option value="dynamic">反例 · 单步有效，连续改坏</option><option value="low">未来到单 · 低权重</option><option value="high">未来到单 · 高权重</option><option value="panel">开发集 · 紧交期 60 件</option></select></div>
@@ -72,6 +80,10 @@ textarea{width:100%;height:255px;margin:14px 0;border:1px solid var(--line);padd
 <p id="summary" style="margin-top:12px"></p></div>
 <div class="cols">
 <div class="block"><div class="row"><h2>逐单影响</h2><span class="muted">按加权拖期变化排序</span></div>
+<div class="impact"><input id="jobFilter" type="search" aria-label="按工单编号查找" placeholder="查找工单编号" maxlength="80">
+<select id="impactFilter" aria-label="按加权拖期变化过滤"><option value="all">全部工单</option><option value="loss">导出后变差</option>
+<option value="win">导出后改善</option><option value="patch">试验规则下变差</option></select></div>
+<p id="impactCount" role="status"></p>
 <div class="table" id="changes"></div></div>
 <div class="block"><h2 id="traceTitle">改排记录</h2><p class="muted" id="traceDesc"></p><div class="table" id="trace"></div></div></div>
 <details class="block"><summary>查看导出顺序和各任务的完工时间</summary><div id="finalTable" class="table"></div></details>
@@ -395,7 +407,25 @@ function chosenJob() {
   $('detail').innerHTML=text;
   document.querySelectorAll('.track button').forEach(b=>b.classList.toggle('chosen',Number(b.dataset.id)===focus));
 }
-function focusAt(id) {focus=id;chosenJob();}
+function focusAt(id) {focus=id;chosenJob();markFocus();}
+let impactRows=[];
+function markFocus(){
+  for(const b of $('changes').querySelectorAll('button[data-id]')){
+    if(+b.dataset.id===focus)b.setAttribute('aria-current','true');
+    else b.removeAttribute('aria-current');
+  }
+}
+function updateTable(){
+  const term=$('jobFilter').value.trim().toLowerCase(), type=$('impactFilter').value;
+  const rows=impactRows.filter(({b,p,save})=>String(b.id).toLowerCase().includes(term)&&
+    (type==='all'||type==='loss'&&save<0||type==='win'&&save>0||type==='patch'&&p.wt>b.wt));
+  $('impactCount').textContent='显示 '+rows.length+' / '+impactRows.length+' 件。筛选不改变排程与导出。';
+  $('changes').innerHTML=rows.length?table(['工单','基准','试验','导出','节省'],rows.map(({b,p,c,save})=>[
+    '<button class="textbtn" data-id="'+b.i+'">'+esc(b.id)+'</button>',b.wt,p.wt,c.wt,
+    '<span class="'+(save<0?'bad':save>0?'good':'')+'">'+signed(save)+'</span>'])):'没有符合条件的工单。';
+  markFocus();
+}
+$('impactFilter').onchange=$('jobFilter').oninput=updateTable;
 function render() {
   const known=mode==='announced', scene=$('choice').value;
   $('known').setAttribute('aria-pressed',String(known));
@@ -443,8 +473,8 @@ function render() {
   const harmed=impacts.filter(v=>v.save<0).length, helped=impacts.filter(v=>v.save>0).length;
   const lead=known?'导出方案有 '+helped+' 件加权拖期减少，<b class="'+(harmed?'bad':'')+'">'+harmed+' 件增加</b>。':'仅比较已到达任务，导出基准顺序。';
   $('summary').innerHTML=(session.veto?'<b class="bad">候选会损害 '+session.harmed.length+' 件任务，已退回基准。</b> ':session.protect?'<b class="good">逐单保护已生效。</b> ':'')+lead+' 试验规则相对基准的目标节省为 '+signed((base.objective10-patch.objective10)/10)+'。';
-  $('changes').innerHTML=table(['工单','基准','试验','导出','节省'],impacts.map(({b,p,c,save})=>[
-     '<button class="textbtn" data-id="'+b.i+'">'+esc(b.id)+'</button>',b.wt,p.wt,c.wt,signed(save)]));
+  impactRows=impacts;
+  updateTable();
   $('finalTable').innerHTML=table(['顺位','编号','到达','工时','交期','权重','开工','完工','加权拖期'],chosen.steps.map((a,i)=>[i+1,esc(a.id),a.r,a.p,a.d,a.w,a.start,a.end,a.wt]));
   if (known) {
     $('traceTitle').textContent='改排记录 · '+repair.tried+' 次';
@@ -465,6 +495,7 @@ function render() {
   }
 }
 function reset() {
+  $('jobFilter').value='';$('impactFilter').value='all';
   const scene=$('choice').value;
   mode=scene==='custom'||scene==='dynamic'?'ready':'announced';
   const small=['dynamic','low','high'].includes(scene);

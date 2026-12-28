@@ -15,6 +15,7 @@ jobs:
         run: |
           g++ --version
           clang++ --version
+          node --version
           python3 -B tools/verify_summary.py
           python3 -B -m unittest discover -s tests -v
       - name: Replay the published negative control

@@ -6,12 +6,29 @@
 <style>
 *{box-sizing:border-box}body{margin:0;color:#193031;background:#f4f5ef;font:15px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}main,header>div{width:min(1180px,94%);margin:auto}header{background:#102f30;color:#f7f6ec;border-bottom:3px solid #bcdc78}header>div,nav,.line,h2,.top,.gridrow{display:flex;align-items:center;justify-content:space-between;gap:12px}header>div{height:64px}header strong{font-size:22px;letter-spacing:-.8px}.brand{display:flex;align-items:center;gap:12px}.logo{height:30px;width:30px}.muted,small,.caption{font-size:13px;color:#516866}header small{color:#cee2d4}nav{gap:20px}nav a{color:inherit;text-decoration:none;font-size:14px}a{color:#05665c;text-underline-offset:4px}a:hover{text-decoration:underline}h1{font-size:clamp(25px,3.4vw,40px);letter-spacing:-1px;margin:5px 0 6px;line-height:1.35}p{margin:6px 0}.top{margin:28px 0 18px}.kicker{font-weight:700;font-size:12px;color:#00675e;letter-spacing:.14em}.pill{white-space:nowrap;background:#ffedcf;color:#834f0e;border:1px solid #edd4a7;padding:5px 12px;border-radius:24px;font-size:13px}.controls{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:14px 0}button,select{cursor:pointer;font:inherit;color:inherit;background:#fff;border-radius:8px;border:1px solid #b4c7c0;padding:7px 13px}select{max-width:100%}button:hover,button:focus-visible{border-color:#0a7062}button[aria-pressed=true]{color:white;background:#145f54;border-color:#145f54}.seg{display:flex;flex-wrap:wrap;gap:5px}.seg button{font-size:14px}.big,.twocol{display:grid;gap:14px;grid-template-columns:1.23fr 1fr}.tile,.panel{border:1px solid #d5dfd6;background:#fffefa;border-radius:13px;padding:19px 22px;min-width:0}.big{grid-template-columns:repeat(4,minmax(0,1fr));margin:14px 0}.big .tile{padding:16px 19px}.num{font-size:clamp(23px,2.8vw,34px);line-height:1.38;font-weight:650;letter-spacing:-1px;margin:4px 0 4px}.accent{background:#104d46;color:#f8fbf6}.accent small{color:#d5eee2}.neg{color:#ae431d}.pos{color:#006558}h2{font-size:18px;margin:0 0 7px}h2 small{font-weight:400}.chart{margin:12px 0 9px;display:grid;gap:3px}.bar{display:grid;grid-template-columns:52px 1fr 74px;text-align:left;gap:10px;align-items:center;width:100%;border:1px solid transparent;background:transparent;padding:7px 8px;font-size:14px}.bar[aria-pressed=true]{background:#eff6e7;color:#17473e;border:1px solid #84ae75}.track{display:block;background:#edf0ec;height:15px;border-radius:3px;overflow:hidden}.meter{display:block;background:#93b9ae;height:100%;border-radius:3px}.bar[aria-pressed=true] .meter{background:#007064}.bar b{text-align:right;font-weight:600}.risks{padding:13px 0 7px;display:flex;gap:2px}.risks span{height:14px;min-width:1px}.benefit{background:#188779}.loss{background:#d86638}.flat{background:#dce5db}.line{padding:6px 0;border-bottom:1px solid #ecede6}.note{background:#f5f1e6;border-radius:8px;margin:13px 0 0;padding:10px 12px;font-size:13px;color:#5b4a2e}.panel.full{margin-top:15px}.table{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px;margin:10px 0}th,td{padding:9px 14px;text-align:right;border-bottom:1px solid #e2e6de}td:first-child,th:first-child{text-align:left;padding-left:3px}th{font-weight:500;color:#536767;background:#f5f7f2}footer{padding:20px 0 40px;font-size:13px;color:#516866}footer p{margin-top:12px}.detail{line-height:1.8}.screen{min-width:0}.tiny{font-size:12px}
 @media(max-width:820px){.big{grid-template-columns:1fr 1fr;gap:9px}.twocol{grid-template-columns:1fr}header small,.wide{display:none}.top{margin-top:20px}.panel{padding:16px}.top,.controls{align-items:start;flex-direction:column}.controls{gap:9px}.seg button{font-size:13px;padding:8px}.big .tile{padding:13px}nav{gap:10px}.pill{white-space:normal}h2{flex-wrap:wrap}.muted,small,.caption{font-size:12px}.num{font-size:25px}main{width:93%}}@media(max-width:400px){.seg button{padding:7px 5px}.big .tile{padding:10px}nav a{font-size:12px}header strong{font-size:19px}}
+body{background:#f5f7f7;font-size:14px}
+.panel,.tile,.bar,.seg,button,select,.note,.pill{border-radius:4px}
+.panel,.tile{background:white}.accent{background:#104d46}
+header{border:0}header a:hover{text-decoration:underline}
+.gate-tools{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:14px 0}
+.gate-tools label{display:flex;align-items:center;gap:7px;color:#475958;font-size:13px}
+.gate-tools input{width:80px;padding:7px;font:inherit;color:#193031;border:1px solid #b4c7c0;border-radius:3px}
+.gate-tools button{font-size:13px}.gate-tools button:disabled{opacity:.5;cursor:default}
+#gateStatus{font-weight:600;font-size:15px;line-height:1.8}
+#gateExport{margin-left:auto;background:#104d46;color:white;border-color:#104d46}
+#gateRows td:last-child{white-space:normal;min-width:130px;text-align:left}
+#gateRows th:last-child{text-align:left}
+#gateRows td:first-child{font-weight:600}
+:focus-visible{outline:3px solid #549b89;outline-offset:2px}
+@media(max-width:820px){nav{flex-wrap:wrap}header>div{height:auto;min-height:60px;flex-wrap:wrap;padding:10px 0}
+.gate-tools{gap:10px}.gate-tools label{width:100%;justify-content:space-between}.gate-tools input{width:36%}
+.tile{overflow-wrap:anywhere}.num{font-size:clamp(20px,6vw,25px)}.brand{gap:7px}nav a{font-size:13px}}
 </style></head>
 <body>
-<header><div><div class="brand"><svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><g stroke="#bcdf83" stroke-width="3" stroke-linecap="round" fill="none"><path d="M4 7h12l12 18H16L4 7m0 18L16 7h12"/></g></svg><strong>RouteLab</strong><small>生产轨迹影子回放　/　01</small></div>
-<nav><a href="#primary">七条轨迹</a><a href="results/stable.csv" download>导出 CSV</a><a class="wide" href="docs/TRACE_SHADOW.md">研究记录 ↗</a></nav></div></header>
+<header><div><div class="brand"><svg class="logo" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6 7H19a6 6 0 0 1 0 12H11a4 4 0 1 0 0 8H25" stroke="#adead1" stroke-width="3.4"/><circle cx="6" cy="7" r="4" fill="#fff"/><circle cx="25" cy="27" r="3.8" fill="#fff"/></svg><strong>RouteLab</strong><small>生产轨迹影子回放</small></div>
+<nav><a href="#gate">风险复核</a><a href="#primary">七条轨迹</a><a class="wide" href="results/stable.csv" download>全部场景 CSV</a><a href="RouteLab-Dispatch.html">单机排程 ↗</a></nav></div></header>
 <main>
-<div class="top"><div><div class="kicker">HELIOS　 /　GPU 配额实验</div><h1>队列之间借用多少，谁会多等？</h1><p class="muted" id="sample"></p></div><span class="pill">事后筛选 · 假设回放 · 无线上操作</span></div>
+<div class="top"><div><h1>Helios 配额借用对照</h1><p class="muted" id="sample"></p></div><a href="#gate" class="pill" id="gateBadge">事后筛选 · 离线回放</a></div>
 <div class="controls"><select id="cluster" aria-label="集群筛选"><option value="all">全部 4 个集群</option><option value="single">排除混合 GPU 的 Saturn</option><option>Earth</option><option>Saturn</option><option>Uranus</option><option>Venus</option></select>
 <div class="seg" aria-label="队列内排序"><button data-rule="fit">先到且能放入</button><button data-rule="sjf">预测短作业</button><button data-rule="k2">RouteLab K2</button></div></div>
 <div class="big" id="cards" aria-live="polite"></div>
@@ -22,6 +39,18 @@
 <div id="basis" class="caption"></div></section>
 <section class="panel"><h2>作业与队列的得失 <small id="against"></small></h2>
 <div id="risk"></div><div id="change" class="note"></div></section></div>
+<section id="gate" class="panel full">
+<h2>风险复核 <small id="gateScope"></small></h2>
+<p class="caption">逐集群对照先到可放入、零借用。总等待、P99、未启动数与每个队列的总等待均不得恶化。以下为事后设定的示例上限，100 基点 = 1%。</p>
+<div class="gate-tools">
+<label>延后占比 / 基点<input id="delayBp" type="number" value="200" min="0" max="10000" step="1" required></label>
+<label>多等超过 1 小时 / 基点<input id="hourBp" type="number" value="50" min="0" max="10000" step="1" required></label>
+<label>最大延后 / 秒<input id="maxLag" type="number" min="0" value="86400" step="1" required></label>
+<button id="restore">恢复示例</button><button id="gateExport" disabled>导出复核 JSON</button>
+</div>
+<p role="status" id="gateStatus"></p>
+<div id="gateRows" class="table"></div>
+<p class="caption">仅检查所选样本。通过只表示可进入人工复核。比较使用整数计数，页面舍入不影响判定。</p></section>
 <section class="panel full"><h2>同一借用上限下的排序对照 <small>作业小时，越少越好</small></h2>
 <div id="byCluster" class="table"></div>
 <p class="caption" id="inference"></p></section>
@@ -40,10 +69,79 @@ const h=x=>fmt(x/3600), sum=(a,f)=>a.reduce((r,v)=>r+f(v),0),signed=x=>(x>0?'+':
 const table=(head,rows)=>'<table><thead><tr>'+head.map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
 let budget=5,rule='fit';
 const keys=['fit','sjf','k2'];
+// BEGIN WAIT GATE
+function evaluateWait(stable, names, strategy, limits) {
+  const {delayed_bp, over_hour_bp, max_delay_s}=limits;
+  const natural=x=>Number.isSafeInteger(x)&&x>=0;
+  if(![delayed_bp,over_hour_bp,max_delay_s].every(natural)||delayed_bp>10000||over_hour_bp>delayed_bp)
+    throw Error('请输入非负整数。超一小时占比不得超过延后占比，且上限不得超过 10000 基点。');
+  if(!names.length || strategy==='fit_0')throw Error('当前为基准策略，请选择另一项对照。');
+  const clusters={}, failed_checks={}, totals={};
+  for(const name of names){
+    const g=stable[name], a=g.policies.fit_0, b=g.policies[strategy], n=g.n;
+    const row={jobs:n,queues:g.vc,baseline_s:a.total_s,wait_s:b.total_s,
+      baseline_p99_s:a.p99_s,p99_s:b.p99_s,baseline_unstarted:a.not_started,unstarted:b.not_started,
+      delayed:b.worse,over_hour:b.harmed_over_1h,max_delay_s:b.max_harm_s,queues_worse:b.pools_worse};
+    if(!Object.values(row).every(natural)||!n||!g.vc||g.vc>n||b.worse>n||row.over_hour>b.worse||
+       Math.max(row.baseline_unstarted,row.unstarted)>n||row.queues_worse>g.vc||
+       Boolean(b.max_harm_s)!==Boolean(b.worse)||(b.max_harm_s>3600)!==Boolean(row.over_hour)||
+       !Number.isSafeInteger(n*10000))throw Error('集群计数不一致，无法判定。');
+    clusters[name]=row;
+    const checks={total_wait:b.total_s>a.total_s,p99:b.p99_s>a.p99_s,
+      unstarted:b.not_started>a.not_started,queue_regression:b.pools_worse>0,
+      delayed:b.worse*10000>n*delayed_bp,over_hour:row.over_hour*10000>n*over_hour_bp,
+      max_delay:b.max_harm_s>max_delay_s};
+    const failures=Object.keys(checks).filter(key=>checks[key]);
+    if(failures.length)failed_checks[name]=failures;
+    for(const key of ['jobs','queues','baseline_s','wait_s','baseline_unstarted','unstarted','delayed','over_hour','queues_worse'])
+      totals[key]=(totals[key]||0)+row[key];
+    totals.max_delay_s=Math.max(totals.max_delay_s||0,row.max_delay_s);
+  }
+  if(!Object.values(totals).every(natural))throw Error('统计超出安全整数范围。');
+  const saved_s=totals.baseline_s-totals.wait_s, no_net_gain=saved_s<=0;
+  const decision=no_net_gain||Object.keys(failed_checks).length?'hold':'review';
+  return {schema:'wait-gate-1',decision,limits,saved_s,no_net_gain,totals,failed_checks,clusters};
+}
+// END WAIT GATE
+const reason={total_wait:'总等待',p99:'P99',unstarted:'未启动数',queue_regression:'队列回退',delayed:'延后占比',over_hour:'超一小时占比',max_delay:'最大延后'};
+let report=null;
+function gatePanel(names){
+  const label=$('gateStatus'), strategy=rule+'_'+budget;
+  $('gateScope').textContent=names.join(' / ')+'　·　'+strategy+' 对照 fit_0';
+  $('gateExport').disabled=true;report=null;$('gateRows').replaceChildren();label.className='neg';
+  try{
+    const limits={delayed_bp:$('delayBp').valueAsNumber,over_hour_bp:$('hourBp').valueAsNumber,max_delay_s:$('maxLag').valueAsNumber};
+    const result=evaluateWait(DATA.stable,names,strategy,limits);
+    const held=Object.keys(result.failed_checks).length;
+    label.className=result.decision==='hold'?'neg':'pos';
+    label.textContent=result.decision==='hold'?'暂缓 · '+held+' 个集群未通过'+(result.no_net_gain?'，合计等待未减少':''):'可进入人工复核';
+    $('gateRows').innerHTML=table(['集群','作业数','延后 / 占比','超一小时 / 占比','最大延后 / 秒','未通过项'],names.map(name=>{
+      const c=result.clusters[name], share=n=>fmt(n)+' / '+(100*n/c.jobs).toFixed(3)+'%';
+      return [name,fmt(c.jobs),share(c.delayed),share(c.over_hour),fmt(c.max_delay_s),
+        (result.failed_checks[name]||[]).map(k=>reason[k]).join('、')||'—'];
+    }));
+    result.source='published';result.comparison=strategy;
+    report={baseline:'fit_0',strategy,scope:names,source:DATA.schema,result};$('gateExport').disabled=false;
+    $('gateBadge').textContent='事后筛选 · '+(result.decision==='hold'?'暂缓':'可人工复核')+' ↓';
+  }catch(e){label.textContent=e.message;$('gateBadge').textContent='事后筛选 · 暂无判定 ↓'}
+}
+for(const id of ['delayBp','hourBp','maxLag'])$(id).oninput=()=>gatePanel(currentNames());
+$('restore').onclick=()=>{for(const id of ['delayBp','hourBp','maxLag'])$(id).value=$(id).defaultValue;gatePanel(currentNames())};
+$('gateExport').onclick=()=>{
+  if(!report)return;
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)+'\n'],{type:'application/json'}));
+  a.download='wait-'+report.strategy+'-'+$('cluster').value+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+};
+function currentNames(){
+  const group=$('cluster').value;
+  return Object.keys(DATA.stable).filter(n=>group==='all'||n===group||group==='single'&&n!=='Saturn');
+}
 const line=(l,v,c='')=>'<div class="line"><span>'+l+'</span><b class="'+c+'">'+v+'</b></div>';
 const colored=x=>x===null?'—':'<span class="'+(x<0?'neg':'pos')+'">'+signed(x)+'</span>';
 function render(){
- const group=$('cluster').value, names=Object.keys(DATA.stable).filter(n=>group==='all'||n===group||group==='single'&&n!=='Saturn');
+ const names=currentNames();
+ gatePanel(names);
  const rows=names.map(n=>DATA.stable[n]),agg=(k,p=budget,r=rule)=>sum(rows,x=>x.policies[r+'_'+p][k]);
  const baseline=agg('total_s',0,'fit'),chosen=agg('total_s'),n=sum(rows,x=>x.n),v=sum(rows,x=>x.vc),sa=100*(1-chosen/baseline);
  $('sample').textContent=fmt(n)+' 件作业　·　'+v+' 个恒定配额队列　·　各集群独立回放，等待按作业累加';
