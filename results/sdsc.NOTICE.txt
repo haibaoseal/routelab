@@ -1,0 +1,13 @@
+; Copyright: JOBLOG Repository Data Usage Agreement:
+;   This Job Trace Repository is brought to you by the HPC Systems
+;   group of the San Diego Supercomputer Center (SDSC), which is the
+;   leading-edge site of the National Partnership for Advanced
+;   Computational Infrastructure (NPACI).
+;   The JOBLOG data is Copyright 2000 The Regents of the University of
+;   California All Rights Reserved.
+;   Permission to use, copy, modify and distribute any part of the
+;   JOBLOG data for educational, research and non-profit purposes,
+;   without fee, and without a written agreement is hereby granted,
+;   provided that this copyright notice is preserved in all copies and
+;   all works based on use or analysis of this data is properly
+;   referenced in any written or electronic publication.

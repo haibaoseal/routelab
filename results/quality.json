@@ -1,0 +1,6 @@
+{
+  "revision": "before scoring; after availability of source keys",
+  "hpc2n": "exclude all 77 archive-estimated durations using raw override list, after splitting",
+  "other": "published adjustments cannot be undone without reliable mappings. Include terminal occupancy including failures, cancellations. Missing or unknown VC excluded before testing, count individually. Jobs too large for a known VC remain waiting, count separately.",
+  "bootstrap": "non-overlapping 7-day arrival blocks, 2000 paired resamples, deterministic public label, descriptive not causal"
+}

@@ -1,0 +1,59 @@
+# RouteLab · 算法发现与调度回放
+
+**如果一种排序规则在七条生产轨迹中赢了五条，却让全部作业合计多等了 7.90%，应该上线吗？**
+
+RouteLab 用 Python 生成和验证候选规则，用 C++17 回放排队与资源占用。每项实验都区分策略能看到的输入、模拟器掌握的真实工时和事后分析使用的信息。实验记录能帮助判断哪些决策值得改，改动会伤害谁，以及换一种编译方式能否降低试验成本。
+
+[轨迹分析](docs/TRACE_SHADOW.md) · [数据复现](results/README.md) · [算法与编译实验](docs/EXPERIMENTS.md) · [Slurm 账本适配](docs/SLURM_REPLAY.md)
+
+## 三分钟上手
+
+下载仓库后可直接双击两个 HTML 文件，均无需服务端或密钥。
+
+- [RouteLab Shadow](RouteLab-Shadow.html) 查看真实轨迹汇总。选中 5% 借用额度，比较先到可放入、预测短作业和 K2，再对照受损作业数。
+- [RouteLab Dispatch](RouteLab-Dispatch.html) 导入有交期和权重的单机 CSV，比较当前可见任务与完整清单，检查逐单保护的代价。请勿把多节点 GPU 日志直接作为单机订单导入。
+
+快速验证只需 Python 3.10+ 标准库。以下命令在仓库根目录运行，输出目录须为新目录。
+
+```bash
+python3 -B tools/verify_summary.py
+python3 -B tools/slurm_trace.py example runs/slurm-demo
+python3 -B tools/compile_policy.py runs/policy
+```
+
+第一条核对 JSON、场景 CSV 和 HTML 中的数字。第二条生成四个合成任务，把 `runs/slurm-demo/jobs.csv` 导入 Dispatch 即可检查排程。第三条导出标准 C++17 [策略源码与 C 接口](policy/rl_policy.h)。查询当前队列的函数 `rl_pick` 返回就绪表内的下标，输入非法时返回 −1。
+
+## 七条轨迹的决策记录
+
+| 比较 | 离线观察 | 对部署的含义 |
+|---|---|---|
+| 3 条超算和 4 条 GPU 轨迹，固定资源，K2 对先到可放入 | 2,203,911 条标准化记录，1,100,973 件进入评估。K2 赢 5 条，合计受限等待增加 **7.90%** | 保留基线。检查 SDSC 上的长尾退化 |
+| 逐项核对日配额下界与真实开工 | 3,105 件 GPU 作业即使独占本队列也无法按假设开工 | 日粒度配额无法完整解释现场 |
+| 事后筛选的 44 个稳定队列，固定先到可放入，只改变借用额度 | 460,477 件作业，5% 相对 0% 的总等待下降 **65.12%**，6,772 件推迟，其中 1,572 件多等超过 1 小时 | 需先验证回收权限、卡型和受损上限 |
+| 同一子集、同为 5% 借用 | K2 比预测短作业多等 **183.2 作业小时** | 借用收益不能归给 K2 |
+
+作业等待一律在观察窗末截断，未启动数另报。以上是公开历史负载驱动的反事实仿真。没有更改线上队列，也未测得 GPU 费用节省。[完整结果](results/summary.json) · [72 个借用场景](results/stable.csv) · [固定占用的换序审计](docs/TRACE_EXCHANGE.md)
+
+## 代码导览
+
+| 研究问题 | 可运行实现 | 检验方式 |
+|---|---|---|
+| 什么失败会改变下一轮候选 | [配对反事实与阈值分裂](engine/h11_generate.py) · [装箱解释器](engine/h11_pack.py) | 96 个开发流，五臂同预算，冻结后独立评估。高损失配对未通过三项主对照 |
+| 何时值得单独编译 | [受限表达式](prototypes/cf_popper_v03_d2/ast_dsl.py) · [多后端路由](engine/execution_router.py) | 1,024 棵 AST 的历史计时与差分检查。小负载解释器占优 |
+| 如何约束局部改写 | [决策等价](tools/decision_equivalence.py) · [护栏准入和回滚](tools/guard_lifecycle.py) · [原生导出](tools/compile_policy.py) | GCC 与 Clang 各核对 1,152 个开发实例、86,400 次动作 |
+| 排序器是否偷看未来 | [可见字段](tools/shadow_policy.h) · [事件回放](tools/shadow_replay.cpp) · [跨队列借用](tools/shadow_borrow.cpp) | [Python 独立重建占用区间](tools/shadow_check.py)，对比编译器的开工表和计数 |
+| 如何复核历史提案 | [离线提案适配器](engine/llm_adapter.py) · [中断与恢复](engine/e2_smoke.py) | 只含模拟适配器和本地重放。[研究记录](docs/EXPERIMENTS.md)列明失败与撤回结论 |
+
+## 开发与验证
+
+推荐 Linux x86-64 或 WSL2。发布验证使用 Ubuntu 24.04、Python 3.12、GCC 13 和 Clang 18。标准调度回放使用 GCC 与 Clang，无需 FTLC。完整原生搜索测试还需要可执行的 `/dev/shm`、`/usr/bin/g++`、`/usr/bin/clang++` 与 [FTLC](https://github.com/rysana-os/ftlc) 0.4.26 Linux x64。将校验匹配的可执行文件放入 PATH 或通过 `FTLC_BIN` 指定。仓库不安装编译器，不附带二进制程序。
+
+```bash
+python3 -B -m unittest discover -s tests -v
+python3 -B lab.py --rules examples/proposals.json --train-only --out train.json
+python3 -B diagnose.py --rules examples/proposals.json --out feedback.json
+```
+
+发布版在带 FTLC 的环境通过 119 项测试。移除 FTLC 后 108 项通过，11 项原生测试跳过。完整[五臂复现步骤](docs/EXPERIMENTS.md)和[七轨迹复现步骤](results/README.md)另列。公开版只保留研究代码、说明、合成测试和汇总数据。请在仓库外或 `runs/` 中处理本地工作负载，避免提交输入、账号配置或模型日志。
+
+数据由 [SenseTime HeliosData](https://github.com/S-Lab-System-Group/HeliosData) 和 [Parallel Workloads Archive](https://www.cs.huji.ac.il/labs/parallel/workload/logs.html) 提供。署名、筛选规则与使用条件见 [GPU](docs/TRACE_GPU.md)、[HPC](docs/TRACE_HPC.md) 和 [SDSC 声明](results/sdsc.NOTICE.txt)。

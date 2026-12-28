@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RouteLab · 路线实验回放</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f7f2;color:#152f39;font:15px/1.55 system-ui,sans-serif}
+main{max-width:1020px;margin:auto;padding:24px 28px}header,.row,.tools,.legend{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid #bdccc8;padding-bottom:14px}
+b{font-weight:750}header b{font-size:23px;letter-spacing:-1px}header span,.dim,footer{color:#4a6468;font-size:13px}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.25;margin:25px 0 8px;letter-spacing:-1px}
+p{margin:5px 0 15px}.tools{margin:20px 0}select,button{font:inherit;padding:7px 11px;border-radius:6px;color:inherit;background:#fff;border:1px solid #becac7;cursor:pointer}button:hover{background:#e2eee9}label{cursor:pointer}
+input{accent-color:#007b67}section{border-block:1px solid #becac7;padding:14px 0;margin:0 0 15px;display:flex;align-items:center;gap:28px;flex-wrap:wrap}
+.stat{font-weight:700;font-size:25px;font-variant-numeric:tabular-nums;line-height:1.3}.row{justify-content:space-between}.legend{justify-content:space-between;font-size:17px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:12px 0}
+article{padding:16px;background:white;border-radius:10px;border:1px solid #dce4df}
+svg{display:block;width:100%;height:min(37vh,360px);min-height:240px}#strip{display:grid;gap:2px;grid-template-columns:repeat(64,minmax(0,1fr));align-items:center;margin:10px 0;background:linear-gradient(transparent 49.3%,#aabcb7 49.3%,#aabcb7 51%,transparent 51%);height:60px}
+#strip button{height:60px;padding:0;position:relative;border:none;border-radius:0;background:transparent}
+#strip i{position:absolute;left:0;right:0}#strip button[aria-pressed=true]{outline:1.5px solid #132d38;outline-offset:1px}
+#strip button:hover{background:#112d3411}.mono{font:14px ui-monospace,monospace}.teal{color:#007762}.rust{color:#b24728}footer{margin:16px 0 0;padding-top:12px;border-top:1px solid #bdccc8}
+@media(max-width:650px){main{padding:14px}.grid{gap:6px}article{padding:6px}svg{height:42vw;min-height:140px}.legend{font-size:13px;gap:2px}section{gap:14px}.stat{font-size:20px}.tools{gap:6px}button,select{font-size:14px}.row{gap:4px}header span{font-size:11px}}
+</style>
+<main>
+<header><b>RouteLab <span class="teal">/ 01</span></b><span>算法实验 · 公共示例回放</span></header>
+<h1>同一张地图，两条路线</h1>
+<p class="dim">比较最近邻与验证集选出的规则。路线越短越好。勾选 2-opt，检查局部优化后还剩多少优势。</p>
+<div class="tools">
+<select id="split" aria-label="点集"><option value="uniform32">均匀分布 · 32 城</option><option value="clusters64">四簇分布 · 64 城</option></select>
+<label><input id="post" type="checkbox"> 双方最多做 8 次 2-opt 交换</label>
+<span style="flex:1"></span><span class="mono" id="coeff"></span>
+</div>
+<section>
+<div><div class="dim">平均缩短</div><div class="stat" id="avg"></div></div>
+<div><div class="dim">配对自助法 95% 区间</div><div class="stat" id="ci"></div></div>
+<div><div class="dim">胜 / 平 / 负</div><div class="stat" id="w"></div></div>
+</section>
+<div class="row"><b id="seed"></b><div class="tools" style="margin:0"><button id="best">最大改善</button><button id="worst">最大退步</button><button id="next">下一张</button></div></div>
+<div id="strip" aria-label="逐图收益"></div>
+<div class="dim">每根柱代表一张地图，点击切换。<span class="teal">上方为缩短</span>，<span class="rust">下方为变长</span>。方形标记为起点。</div>
+<div class="grid">
+<article><div class="legend"><b>最近邻</b><span class="mono" id="base"></span></div><svg viewBox="-360 -360 10720 10720" id="lhs" aria-label="最近邻路线"></svg></article>
+<article><div class="legend"><b>候选规则</b><span class="mono" id="test"></span></div><svg viewBox="-360 -360 10720 10720" id="rhs" aria-label="候选路线"></svg></article>
+</div>
+<footer>所有路线均从 0 号城市出发并返回起点。各图收益按最近邻长度归一化后取均值。这里只比较路线长度，不含求解耗时。数据与种子已公开，适合复现和教学。</footer>
+</main>
+<script>
+const result=/*ROUTELAB_RESULT*/;
+const $=s=>document.getElementById(s), pct=x=>(x>0?'+':'')+x.toFixed(2)+'%', color=x=>x<0?'#b24728':'#007762';
+let idx=0;
+function draw(id,pts,tour,c){
+ const svg=$(id);svg.replaceChildren();
+ function shape(tag,attrs){const o=document.createElementNS('http://www.w3.org/2000/svg',tag);for(let k in attrs)o.setAttribute(k,attrs[k]);svg.append(o)}
+ shape('polygon',{points:tour.map(j=>pts[j].join(',')).join(' '),fill:'none',stroke:c,'stroke-width':55,'stroke-linejoin':'round'});
+ pts.forEach(([x,y],i)=>{if(i)shape('circle',{cx:x,cy:y,r:98,fill:'white',stroke:c,'stroke-width':55});else shape('rect',{x:x-146,y:y-146,width:292,height:292,fill:'#162f38',stroke:'#fff','stroke-width':40})});
+}
+function refresh(select){
+ const bin=result[$('split').value], isPost=$('post').checked, s=bin[isPost?'post':'raw'], rows=bin.rows;
+ const gains=rows.map(r=>isPost?r.post_pct:r.gain_pct);
+ if(select==='best') idx=gains.indexOf(Math.max(...gains));
+ if(select==='worst') idx=gains.indexOf(Math.min(...gains));
+ const row=rows[idx], v=gains[idx], lens=isPost?row.after_2opt:row.lengths;
+ $('coeff').textContent='(a, b, c) = ('+result.chosen.join(', ')+')';
+ $('avg').textContent=pct(s.mean_pct);$('avg').style.color=color(s.mean_pct);
+ $('ci').textContent=s.ci95_pct.map(pct).join(' ~ ');$('w').textContent=[s.wins,s.ties,s.n-s.wins-s.ties].join(' / ');
+ $('seed').textContent='地图 '+row.seed+'　'+(v<0?'变长 ':v===0?'持平 ':'缩短 ')+pct(Math.abs(v)).replace('+','');
+ $('seed').style.color=color(v);
+ const strip=$('strip');strip.replaceChildren();const m=Math.max(0.001,...gains.map(Math.abs));
+ gains.forEach((x,i)=>{let b=document.createElement('button'),bar=document.createElement('i');
+ b.title=rows[i].seed+'　'+pct(x);b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(i===idx));
+ bar.style.background=color(x);bar.style.height=Math.max(2,28*Math.abs(x)/m)+'px';bar.style[x>=0?'bottom':'top']='50%';
+ b.append(bar);b.onclick=()=>{idx=i;refresh();strip.children[i].focus()};strip.append(b)});
+ $('base').textContent=lens[0].toLocaleString('en-US');$('test').textContent=lens[1].toLocaleString('en-US');
+ let [l,r]=isPost?row.post_tours:[row.nn,row.candidate];
+ draw('lhs',row.points,l,'#45647c');draw('rhs',row.points,r,color(v));
+}
+$('best').onclick=()=>refresh('best');$('worst').onclick=()=>refresh('worst');
+$('next').onclick=()=>{idx=(idx+1)%64;refresh()};$('post').onchange=()=>refresh();$('split').onchange=()=>{idx=0;refresh()};
+refresh();
+</script>
+</html>

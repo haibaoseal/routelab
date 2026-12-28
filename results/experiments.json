@@ -1,0 +1,386 @@
+{
+  "benchmark": {
+    "asts": 1024,
+    "unique": 1024,
+    "rpn_checks": 102400,
+    "parity": true,
+    "sample": {
+      "sampled_asts": 16,
+      "maps_per_ast": 8,
+      "tours_verified": 128,
+      "all_valid": true
+    },
+    "single_core_ms": {
+      "GLS_Light": {
+        "VM_GCC": 127.018,
+        "VM_FTLC": 145.935,
+        "FTLC_ThinLink_B64": 456.651,
+        "GCC_ThinSO_B64": 4278.177,
+        "Clang_ThinSO_B64": 3755.604,
+        "FTLC_FatBatched_B64": 2560.202,
+        "GCC_FatSO_PCH_B64": 59759.669,
+        "Clang_FatSO_PCH_B64": 74153.378,
+        "FTLC_ThinLink_B1": 16004.724,
+        "FTLC_PerAST_B1": 15195.69
+      },
+      "GLS_Medium": {
+        "VM_GCC": 850.672,
+        "VM_FTLC": 924.981,
+        "FTLC_ThinLink_B64": 1095.224,
+        "GCC_ThinSO_B64": 4783.166,
+        "Clang_ThinSO_B64": 4272.268,
+        "FTLC_FatBatched_B64": 3076.95,
+        "GCC_FatSO_PCH_B64": 60236.321,
+        "Clang_FatSO_PCH_B64": 74605.339
+      },
+      "GLS_Heavy": {
+        "VM_GCC": 4021.726,
+        "VM_FTLC": 4176.973,
+        "FTLC_ThinLink_B64": 3633.823,
+        "GCC_ThinSO_B64": 7277.254,
+        "Clang_ThinSO_B64": 6627.867,
+        "FTLC_FatBatched_B64": 5354.874,
+        "GCC_FatSO_PCH_B64": 62319.43,
+        "Clang_FatSO_PCH_B64": 76687.825
+      },
+      "HotLoop_EdgeMatrix": {
+        "VM_GCC": 10399.064,
+        "VM_FTLC": 11480.61,
+        "FTLC_ThinLink_B64": 5568.884,
+        "GCC_ThinSO_B64": 7691.127,
+        "Clang_ThinSO_B64": 6286.579,
+        "FTLC_FatBatched_B64": 3202.87,
+        "GCC_FatSO_PCH_B64": 19023.123,
+        "Clang_FatSO_PCH_B64": 16178.294
+      }
+    },
+    "eight_core_ms": {
+      "GLS_Light": {
+        "VM_GCC_8C": {
+          "total_wall_ms": 20.123,
+          "pool_total_wall_ms": 2190.185
+        },
+        "VM_FTLC_8C": {
+          "total_wall_ms": 22.71,
+          "pool_total_wall_ms": 2357.622
+        },
+        "FTLC_ThinLink_B64_8C": {
+          "total_wall_ms": 74.093,
+          "pool_total_wall_ms": 1383.64
+        },
+        "GCC_ThinSO_B64_8C": {
+          "total_wall_ms": 973.789,
+          "pool_total_wall_ms": 2016.0
+        },
+        "Clang_ThinSO_B64_8C": {
+          "total_wall_ms": 481.407,
+          "pool_total_wall_ms": 1493.547
+        },
+        "FTLC_FatBatched_B64_8C": {
+          "total_wall_ms": 418.661,
+          "pool_total_wall_ms": 998.925
+        },
+        "GCC_FatSO_PCH_B64_8C": {
+          "total_wall_ms": 8933.456,
+          "pool_total_wall_ms": 9364.555
+        },
+        "Clang_FatSO_PCH_B64_8C": {
+          "total_wall_ms": 12239.103,
+          "pool_total_wall_ms": 12691.179
+        },
+        "FTLC_PerAST_B1_8C": {
+          "total_wall_ms": 2266.714,
+          "pool_total_wall_ms": 2270.017
+        }
+      },
+      "GLS_Medium": {
+        "VM_GCC_8C": {
+          "total_wall_ms": 121.54,
+          "pool_total_wall_ms": 2190.185
+        },
+        "VM_FTLC_8C": {
+          "total_wall_ms": 122.483,
+          "pool_total_wall_ms": 2357.622
+        },
+        "FTLC_ThinLink_B64_8C": {
+          "total_wall_ms": 159.502,
+          "pool_total_wall_ms": 1383.64
+        },
+        "GCC_ThinSO_B64_8C": {
+          "total_wall_ms": 1049.071,
+          "pool_total_wall_ms": 2016.0
+        },
+        "Clang_ThinSO_B64_8C": {
+          "total_wall_ms": 563.064,
+          "pool_total_wall_ms": 1493.547
+        },
+        "FTLC_FatBatched_B64_8C": {
+          "total_wall_ms": 504.006,
+          "pool_total_wall_ms": 998.925
+        },
+        "GCC_FatSO_PCH_B64_8C": {
+          "total_wall_ms": 9005.749,
+          "pool_total_wall_ms": 9364.555
+        },
+        "Clang_FatSO_PCH_B64_8C": {
+          "total_wall_ms": 12304.758,
+          "pool_total_wall_ms": 12691.179
+        }
+      },
+      "GLS_Heavy": {
+        "VM_GCC_8C": {
+          "total_wall_ms": 571.255,
+          "pool_total_wall_ms": 2190.185
+        },
+        "VM_FTLC_8C": {
+          "total_wall_ms": 579.965,
+          "pool_total_wall_ms": 2357.622
+        },
+        "FTLC_ThinLink_B64_8C": {
+          "total_wall_ms": 532.3,
+          "pool_total_wall_ms": 1383.64
+        },
+        "GCC_ThinSO_B64_8C": {
+          "total_wall_ms": 1396.522,
+          "pool_total_wall_ms": 2016.0
+        },
+        "Clang_ThinSO_B64_8C": {
+          "total_wall_ms": 943.091,
+          "pool_total_wall_ms": 1493.547
+        },
+        "FTLC_FatBatched_B64_8C": {
+          "total_wall_ms": 873.684,
+          "pool_total_wall_ms": 998.925
+        },
+        "GCC_FatSO_PCH_B64_8C": {
+          "total_wall_ms": 9298.204,
+          "pool_total_wall_ms": 9364.555
+        },
+        "Clang_FatSO_PCH_B64_8C": {
+          "total_wall_ms": 12590.957,
+          "pool_total_wall_ms": 12691.179
+        }
+      },
+      "HotLoop_EdgeMatrix": {
+        "VM_GCC_8C": {
+          "total_wall_ms": 1478.214,
+          "pool_total_wall_ms": 2190.185
+        },
+        "VM_FTLC_8C": {
+          "total_wall_ms": 1623.841,
+          "pool_total_wall_ms": 2357.622
+        },
+        "FTLC_ThinLink_B64_8C": {
+          "total_wall_ms": 777.831,
+          "pool_total_wall_ms": 1383.64
+        },
+        "GCC_ThinSO_B64_8C": {
+          "total_wall_ms": 1478.298,
+          "pool_total_wall_ms": 2016.0
+        },
+        "Clang_ThinSO_B64_8C": {
+          "total_wall_ms": 882.302,
+          "pool_total_wall_ms": 1493.547
+        },
+        "FTLC_FatBatched_B64_8C": {
+          "total_wall_ms": 495.027,
+          "pool_total_wall_ms": 501.887
+        },
+        "GCC_FatSO_PCH_B64_8C": {
+          "total_wall_ms": 2961.593,
+          "pool_total_wall_ms": 2974.435
+        },
+        "Clang_FatSO_PCH_B64_8C": {
+          "total_wall_ms": 2309.219,
+          "pool_total_wall_ms": 2300.7
+        }
+      }
+    }
+  },
+  "packing_dev": {
+    "arms": {
+      "Random": {
+        "mean_g_bf_ppm": 18813.1,
+        "mean_g_o4_ppm": 5746.3,
+        "vs_o4_wtl": [
+          81,
+          7,
+          8
+        ]
+      },
+      "Telemetry": {
+        "mean_g_bf_ppm": 20166.85,
+        "mean_g_o4_ppm": 7135.08,
+        "vs_o4_wtl": [
+          92,
+          0,
+          4
+        ]
+      },
+      "BR_single": {
+        "mean_g_bf_ppm": 19172.71,
+        "mean_g_o4_ppm": 6111.95,
+        "vs_o4_wtl": [
+          87,
+          3,
+          6
+        ]
+      },
+      "Pair_uniform": {
+        "mean_g_bf_ppm": 19265.0,
+        "mean_g_o4_ppm": 6210.27,
+        "vs_o4_wtl": [
+          86,
+          6,
+          4
+        ]
+      },
+      "Pair_high": {
+        "mean_g_bf_ppm": 19333.8,
+        "mean_g_o4_ppm": 6286.41,
+        "vs_o4_wtl": [
+          91,
+          3,
+          2
+        ]
+      }
+    },
+    "contrasts": {
+      "Pair_high_minus_BR_single": {
+        "n_streams": 96,
+        "wins": 55,
+        "ties": 0,
+        "losses": 41,
+        "mean_diff_ppm": 161.09,
+        "holm_p_one_sided": 0.2764288093205471,
+        "passes_both_gates": false
+      },
+      "Pair_high_minus_Pair_uniform": {
+        "n_streams": 96,
+        "wins": 46,
+        "ties": 0,
+        "losses": 50,
+        "mean_diff_ppm": 68.8,
+        "holm_p_one_sided": 1.0,
+        "passes_both_gates": false
+      },
+      "Pair_high_minus_Telemetry": {
+        "n_streams": 96,
+        "wins": 45,
+        "ties": 0,
+        "losses": 51,
+        "mean_diff_ppm": -833.05,
+        "holm_p_one_sided": 1.0,
+        "passes_both_gates": false
+      }
+    },
+    "checks": {
+      "search_packings_verified": 8366400,
+      "search_python_differential_checks": 138240,
+      "eval_packings_verified": 86016,
+      "eval_python_differential_checks": 86016,
+      "audit_packings_verified": 368640,
+      "audit_python_differential_checks": 192,
+      "grand_total_packings_verified": 8821056,
+      "grand_total_python_differential_checks": 224448
+    }
+  },
+  "archived_studies": {
+    "arms_streams": 656,
+    "scale_exceptions": 71,
+    "exp019": {
+      "paired": {
+        "streams": 64,
+        "wins": 46,
+        "ties": 2,
+        "losses": 16,
+        "mean_diff_ppm": 4787.59,
+        "boot95_ci_ppm": [
+          3150.4,
+          6327.0
+        ]
+      },
+      "both_active": {
+        "n": 32,
+        "mean": 980.3125,
+        "ci95": [
+          -1119.0625,
+          3069.03125
+        ]
+      },
+      "only_one_fraction": 0.8976194983126963
+    },
+    "exp022b": {
+      "n": 32,
+      "passed": {
+        "R": false,
+        "T": true,
+        "atc15": false,
+        "atc20": false
+      },
+      "holm_p": {
+        "R": 0.8949223437812179,
+        "T": 0.00022614840418100357,
+        "atc15": 0.8949223437812179,
+        "atc20": 0.8949223437812179
+      }
+    },
+    "equivalence": {
+      "unique_ast": 1268,
+      "classes": 953,
+      "panel_structures": 3601,
+      "panel_classes": 3026,
+      "paired_cost_checks": 13800
+    }
+  },
+  "policy_cpp17": {
+    "clang": {
+      "needed": [],
+      "replay": {
+        "actions": 86400,
+        "cases": 1152,
+        "choices": 83963,
+        "ftlc_reference": true,
+        "hits": 0,
+        "over_trigger_limit": false
+      }
+    },
+    "gcc": {
+      "needed": [],
+      "replay": {
+        "actions": 86400,
+        "cases": 1152,
+        "choices": 83963,
+        "ftlc_reference": true,
+        "hits": 0,
+        "over_trigger_limit": false
+      }
+    }
+  },
+  "dispatch_grid": {
+    "eval-grid-protected": {
+      "n": 864,
+      "improve": 255,
+      "worse": 0,
+      "hurt": 0
+    },
+    "eval-grid-total": {
+      "n": 864,
+      "improve": 748,
+      "worse": 0,
+      "hurt": 652
+    },
+    "stress-grid-protected": {
+      "n": 288,
+      "improve": 16,
+      "worse": 0,
+      "hurt": 0
+    },
+    "stress-grid-total": {
+      "n": 288,
+      "improve": 271,
+      "worse": 0,
+      "hurt": 271
+    }
+  }
+}

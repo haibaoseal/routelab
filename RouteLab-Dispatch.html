@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>RouteLab · 调度回放台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f4;color:#142f35;font:14px/1.55 'Segoe UI','Microsoft YaHei',sans-serif;font-variant-numeric:tabular-nums}
+:root{--green:#00685d;--line:#dbe4e2;--mute:#526765;--red:#ad421f}
+header{background:#102f35;color:#fff}header>div,main{max-width:1380px;margin:auto;padding:0 34px}
+header>div,.row,.nav, .label{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header>div{min-height:68px;padding-block:12px}.brand{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:700;letter-spacing:-.3px}
+.brand span{font-size:14px;color:#c1d3d3;border-left:1px solid #537076;padding-left:15px;font-weight:500}.brand svg{width:32px;height:32px}
+.nav{font-size:13px;color:#c1d3d3}.nav button{background:transparent;color:white;border:1px solid #6e878a}.nav button.primary{background:#adedd5;color:#123c39;border-color:#adedd5}
+main{padding-block:24px 40px}button,select,textarea{font:inherit;color:inherit;max-width:100%}button,select{border:1px solid #cad7d5;border-radius:7px;background:white;padding:8px 13px;cursor:pointer}
+button{font-weight:600}button:hover,select:hover{border-color:#007e70;filter:brightness(.95)}button:focus-visible,select:focus-visible{outline:3px solid #e1a448}
+button.primary{background:var(--green);color:white;border-color:var(--green)}
+button:disabled{opacity:.45;cursor:default}h1,h2,h3,p{margin:0}h1{font-size:26px;letter-spacing:-.6px}h2{font-size:17px}h3{font-size:14px}
+.muted,small{color:var(--mute);font-size:13px}small{display:block}label{font-size:13px;font-weight:600}select{width:100%;margin-top:6px}
+.grid{display:grid;grid-template-columns:265px minmax(0,1fr);gap:20px;margin-top:20px;align-items:start}
+.block{border:1px solid var(--line);border-radius:13px;background:white;padding:20px;min-width:0}
+aside>.piece{padding:17px 0;border-bottom:1px solid var(--line);display:grid;gap:10px}aside>.piece:last-child{border:none;padding-bottom:0}
+aside.block{padding:18px}.stack{display:grid;gap:15px;min-width:0}.tab{display:flex;background:#e9efee;padding:4px;border-radius:9px}
+.tab button{flex:1;font-size:13px;background:transparent;border:1px solid transparent;color:var(--mute);padding:7px 1px}
+.tab button[aria-pressed=true]{background:#fff;color:#00594e;border:1px solid #bfd4d0;box-shadow:0 1px 2px #19403c12}
+#note{max-width:710px;font-size:13px;margin-top:3px}.tag{padding:4px 9px;border-radius:5px;color:var(--green);background:#dff5eb;font-size:12px;font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);padding:18px 0}.kpis>div{padding:0 20px;border-right:1px solid var(--line);min-width:0}.kpis>div:last-child{border:none}
+.kpis strong{display:block;font:600 31px/1.5 'Segoe UI',sans-serif;letter-spacing:-1.2px;overflow-wrap:anywhere}
+.good{color:var(--green)}.bad{color:var(--red)}.legend{font-size:12px;color:var(--mute)}.dot{display:inline-block;width:10px;height:10px;border-radius:2px;background:#63bdab;margin:0 5px 0 14px}.dot.late{background:#f0ad7c}
+.lane{display:grid;grid-template-columns:88px 1fr 80px;gap:9px;align-items:center;margin-top:16px;font-weight:600;font-size:13px}
+.track{height:36px;position:relative;border-radius:6px;background:repeating-linear-gradient(-45deg,#f2f5f6,#f2f5f6 4px,#e6eeee 4px,#e6eeee 6px)}
+.track button{position:absolute;height:100%;top:0;display:block;border-radius:4px;border:1px solid white;color:#123f3d;padding:0;background:#a9dfd1;white-space:nowrap;overflow:hidden;font:600 12px/1.2 'Segoe UI',sans-serif}
+.track button.late{background:#ffd2ad;color:#643215}.track button.chosen{background:#005b53;color:#fff;z-index:2;box-shadow:0 0 0 2px #123d39}.track button.late.chosen{background:#a4451f;box-shadow:0 0 0 2px #813218}
+.lane>span:last-child{text-align:right;overflow-wrap:anywhere}.axis{display:flex;justify-content:space-between;margin:5px 89px 0 97px;font-size:11px;color:var(--mute)}
+.detail{margin-top:15px;background:#f3f7f6;border-radius:8px;padding:12px 14px;font-size:13px;overflow-wrap:anywhere}
+input[type=range]{width:100%;accent-color:var(--green);margin:5px 0 0}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}.table{max-height:315px;overflow:auto;margin-top:12px}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:13px}th,td{padding:8px 9px;white-space:nowrap;border-bottom:1px solid #edf1f0}
+th{position:sticky;top:0;background:#f3f7f6;color:var(--mute);font-weight:500}td:first-child,th:first-child{text-align:left}td:first-child{max-width:145px;overflow:hidden;text-overflow:ellipsis}
+tfoot,summary{font-weight:600}summary{cursor:pointer}summary:hover{color:var(--green)}.footer{margin-top:20px;line-height:1.8;font-size:13px;color:var(--mute)}
+dialog{width:min(600px,94vw);border:1px solid var(--line);border-radius:16px;color:inherit;padding:24px}dialog::backdrop{background:#112e3590}
+textarea{width:100%;height:255px;margin:14px 0;border:1px solid var(--line);padding:12px;font-family:Consolas,monospace}#error{color:#a42600}
+#choice{max-width:320px;margin:0}#summary{line-height:1.7}.textbtn{padding:0;border:none;background:none;color:var(--green)}
+[hidden]{display:none!important}
+@media(max-width:1060px){.cols{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr);row-gap:12px}main,header>div{padding-inline:18px}.kpis>div:nth-child(2){border:none}}
+@media(max-width:780px){.grid{grid-template-columns:1fr}aside.block{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}aside h2,aside>.piece:last-child{grid-column:1/-1}aside>.piece{padding:7px 0}main,header>div{padding-inline:12px}.block{padding:14px}.kpis{padding:14px 0}.kpis>div{padding:0 14px}.lane{grid-template-columns:65px 1fr 52px;gap:4px;font-size:12px}.axis{margin:5px 56px 0 69px}.kpis strong{font-size:25px}.nav{gap:6px}.nav span{display:none}.nav button{padding:7px 10px}#choice{width:100%;max-width:none}}
+@media(max-width:460px){aside.block{display:block}.brand{font-size:18px}.brand span{font-size:13px}.kpis small{font-size:12px}}
+</style></head>
+<body>
+<header><div><div class="brand"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6 7H19a6 6 0 0 1 0 12H11a4 4 0 1 0 0 8H25" stroke="#adead1" stroke-width="3.4"/><circle cx="6" cy="7" r="4" fill="#fff"/><circle cx="25" cy="27" r="3.8" fill="#fff"/></svg>RouteLab <span>单机调度回放台</span></div>
+<div class="nav"><span>离线计算 · 数据仅在本页使用</span><button id="template">下载示例</button><button id="edit">导入或编辑 CSV</button><button id="export" class="primary">导出排程 ↓</button></div></div></header>
+<main>
+<div class="row"><div><h1 id="title">工单回放</h1><p id="note" class="muted"></p></div>
+<select aria-label="切换场景" id="choice"><option value="demo">演示 · 12 件订单</option><option value="dynamic">反例 · 单步有效，连续改坏</option><option value="low">未来到单 · 低权重</option><option value="high">未来到单 · 高权重</option><option value="panel">开发集 · 紧交期 60 件</option></select></div>
+<div class="grid">
+<aside class="block"><h2>试排条件</h2>
+<div class="piece"><label>订单可见范围</label><div class="tab"><button id="ready" aria-pressed="false">仅已到达</button><button id="known" aria-pressed="true">全部已知</button></div><small id="scope"></small>
+<div id="cap"><label>已知清单试排方法<select id="method"><option value="grid">固定系数网格</option><option value="combo" selected>固定规则 + 局部改排</option></select></label>
+<label style="display:block;margin:10px 0"><input id="protect" type="checkbox"> 逐单保护加权拖期</label>
+<div class="label"><label for="budget">完整试排预算</label><b id="num"></b></div><input id="budget" type="range" min="0" max="48" value="12"></div></div>
+<div class="piece"><div class="label"><label for="weight">完工时间权重 λ</label><b id="lambda"></b></div><input id="weight" type="range" min="0" max="20" value="0" step="1"><small>目标 = 加权拖期 + λ × 加权完工时间。数值越低越好。</small></div>
+<div class="piece"><h3>试验规则 <span class="tag">单独对照</span></h3>
+<label>触发条件<select id="guard"><option value="2">无正松弛占比 ≥ ¼</option><option value="0">可选任务 ≥ 8 件</option><option value="1">有任务无正松弛</option><option value="3">松弛不超工时占比 ≥ ½</option><option value="4">最高权重 ≥ 2 倍均值</option><option value="5">无正松弛权重占比 ≥ ⅓</option><option value="-2">始终触发</option></select></label>
+<div class="cols"><label>生效时<select id="side"><option value="1">满足</option><option value="0">不满足</option></select></label><label>系数 k<select id="k"><option>0</option><option>1</option><option>2</option><option selected>4</option></select></label></div>
+<small>其余时间用基准 k = 2。试验规则仅供比较，不自动采纳。</small></div>
+<div class="piece"><button id="audit">保存完整审计 JSON</button><button id="reset" class="textbtn">重置当前场景参数</button></div>
+</aside>
+<section class="stack">
+<div id="kpis" class="block kpis"></div>
+<div class="block"><div class="row"><h2>排程对比</h2><div class="legend"><span class="dot"></span>按时<span class="dot late"></span>拖期　右侧为目标值</div></div>
+<div id="lanes"></div><div class="axis" id="axis"></div>
+<div id="detail" class="detail" aria-live="polite"></div>
+<p id="summary" style="margin-top:12px"></p></div>
+<div class="cols">
+<div class="block"><div class="row"><h2>逐单影响</h2><span class="muted">按加权拖期变化排序</span></div>
+<div class="table" id="changes"></div></div>
+<div class="block"><h2 id="traceTitle">改排记录</h2><p class="muted" id="traceDesc"></p><div class="table" id="trace"></div></div></div>
+<details class="block"><summary>查看导出顺序和各任务的完工时间</summary><div id="finalTable" class="table"></div></details>
+<details class="block"><summary>如何解读和使用这份排程</summary><div class="footer">
+<p>限单机、不可抢占、只要有可执行任务就不停机。到达时间 r、工时 p 和交期 d 使用同一整数时间单位，w 为正整数。每件任务的加权拖期为 w × max(完工时间 − d, 0)。本工具不处理设备切换、强制工序、人员日历或硬截止。</p>
+<p>基准每次优先处理 w / (p + 2 × 正松弛) 最大的任务。松弛 = d − 当前时间 − p。平局按 w/p、较早交期、较小输入行号排序。WSPT 只使用 w/p。到达模式模拟按时获知，导出基准策略的离线回放，不能预知现场插单。</p>
+<p>全部已知时，网格法从 k = 0 到 4 依次试最多 12 个固定值，不使用未来信息做在线选择。组合法按预算先试全程固定 k = 0、1、4，各占一次。剩余预算从基准出发独立试局部改排，按 k = 0、1、4 找当前可替代任务，去掉重复选择。每次只改当前一步，后续恢复基准，完整重算剩余的已知订单。在同一步的已试选择里保留总目标严格降低的方案，否则保留基准动作。最后比较基准、固定规则和局部改排，平局优先保留基准。只承诺输入与目标不变时不劣于基准，不承诺全局最优。增加预算可能改变后续路径。</p><p>逐单保护要求每件任务的加权拖期均不高于基准。网格法过滤有损候选，组合法在最终方案有损时退回基准。若 λ 大于零，保护仍只针对加权拖期，不能保证每件任务的完工时间都提前。</p>
+<p>四个内置小例用于解释机制，首例特意选取了可改善且试验规则有损害的情形。开发集示例来自 EXP-023 第 0 流第 0 例。导入后数据在本页内存中处理，刷新即清空。导出含输入编号及参数，请自行保管。</p>
+</div></details>
+</section></div>
+<div class="footer">RouteLab · 本机试排工具　／　工单输入仅在本页内存处理　／　真实排产前请检查现场约束</div>
+</main>
+<dialog id="modal"><div class="row"><h2>导入或编辑工单</h2><button id="close">取消</button></div><p class="muted">UTF-8 CSV，1–100 件。依次为唯一编号、到达时间、工时、交期、权重。时间和交期 0–1,000,000，工时 1–10,000，权重 1–1,000。</p>
+<textarea id="data" spellcheck="false" aria-label="编辑 CSV"></textarea><p id="error" role="alert"></p>
+<div class="row"><input type="file" id="file" accept=".csv,.txt" style="max-width:240px"><button id="apply" class="primary">按当前数据回放</button></div></dialog>
+<script>/* RouteLab. One-machine nonpreemptive dispatch, integer arithmetic.
+ * Shared offline browser and command-line implementation. No dependencies. */
+(function (scope) {
+  'use strict';
+  const limit = [1000000, 10000, 1000000, 1000];
+  function check(jobs) {
+    if (!Array.isArray(jobs) || !jobs.length || jobs.length > 100) throw Error('需要 1 至 100 件任务');
+    const names = new Set();
+    for (const [i, row] of jobs.entries()) {
+      if (!Array.isArray(row) || row.length !== 5) throw Error('每件任务需要五列');
+      const [id, ...x] = row;
+      if (typeof id !== 'string' || id.trim() !== id || !id || id.length > 64 || names.has(id) ||
+          /[\u0000-\u001f\u007f]/u.test(id) || /^[=+@-]/.test(id))
+        throw Error('第 ' + (i+1) + ' 件任务编号为空、重复或含不安全符号');
+      names.add(id);
+      x.forEach((v,j) => {
+        if (!Number.isSafeInteger(v) || v < (j%2) || v > limit[j])
+          throw Error('第 ' + (i+1) + ' 件任务的 ' + 'rpdw'[j] + ' 须为 ' + (j%2) + '–' + limit[j] + ' 的整数');
+      });
+    }
+    return jobs;
+  }
+  function parse(text) {
+    if (typeof text !== 'string' || text.length > 65536) throw Error('请导入不超过 64 KB 的 UTF-8 CSV');
+    const lines = text.replace(/^\uFEFF/, '').split(/\r\n?|\n/).filter(l => l.trim());
+    if (!lines.length || lines[0].toLowerCase().replace(/\s/g,'') !== 'id,r,p,d,w')
+      throw Error('首行应为 id,r,p,d,w');
+    return check(lines.slice(1).map((l,i) => {
+      const match = l.match(/^\s*(?:"((?:[^"]|"")*)"|([^",]*))\s*,(.*)$/);
+      if (!match) throw Error('第 ' + (i+1) + ' 件任务格式有误');
+      const id = (match[1] === undefined ? match[2] : match[1].replace(/""/g,'"')).trim();
+      const fields = match[3].split(',').map(x => x.trim().replace(/^"(\d+)"$/, '$1'));
+      if (fields.length !== 4 || fields.some(x => !/^\d+$/.test(x))) throw Error('第 ' + (i+1) + ' 件任务需要四个非负整数');
+      return [id, ...fields.map(Number)];
+    }));
+  }
+  const quote = s => '"' + s.replace(/"/g,'""') + '"';
+  const inputCSV = jobs => ['id,r,p,d,w',...check(jobs).map(([id,...x]) => [quote(id),...x].join(','))].join('\r\n');
+  const scheduleCSV = result => ['step,id,r,p,d,w,start,completion,tardiness,weighted_tardiness',
+    ...result.steps.map((s,i) => [i+1,quote(s.id),s.r,s.p,s.d,s.w,s.start,s.end,s.late,s.wt].join(','))].join('\r\n');
+
+  // Isolated selector. No unreleased jobs, instance size, objective feedback or future arrivals.
+  function select(ready, time, k) {
+    let best, den;
+    for (const a of ready) {
+      const q = a.p + k*Math.max(0, a.d-time-a.p);
+      const sign = best && (a.w*den-best.w*q || a.w*best.p-best.w*a.p || best.d-a.d || best.i-a.i);
+      if (!best || sign > 0) { best = a; den = q; }
+    }
+    return best;
+  }
+  function mask(ready, t) {
+    let n = ready.length, late = 0, soon = 0, weight = 0, wl = 0, peak = 0;
+    for (const a of ready) {
+      const s = a.d - t - a.p;
+      if (s <= 0) { late++; wl += a.w; }
+      soon += +(s <= a.p);
+      weight += a.w;
+      peak = Math.max(peak, a.w);
+    }
+    return [n>=8, late>0, 4*late>=n, 2*soon>=n, peak*n>=2*weight, 3*wl>=weight];
+  }
+  function active(remaining,t) {
+    let time = t, ready = remaining.filter(a => a.r <= time);
+    if (!ready.length) {
+      time = Math.min(...remaining.map(a=>a.r));
+      ready = remaining.filter(a => a.r === time);
+    }
+    return {time, ready};
+  }
+  function jobRows(jobs) {
+    return check(jobs).map(([id,r,p,d,w],i)=>({i,id,r,p,d,w}));
+  }
+  // Independent from the priority selector. Reject idle jumps, early releases, duplicate or lost jobs.
+  function verify(jobs, order, lambda10=0) {
+    if (!Number.isInteger(lambda10) || lambda10 < 0 || lambda10 > 20) throw Error('目标权重超界');
+    if (!Array.isArray(order) || order.length !== jobs.length) throw Error('任务数量不符');
+    const all = jobRows(jobs), todo = new Set(all.map(a=>a.i)), steps = [];
+    let wt=0, wc=0, t=0, tardy=0;
+    for (const i of order) {
+      if (!todo.has(i)) throw Error('排程有重复或未知任务');
+      let next=Infinity;
+      for (const j of todo) next = Math.min(next,all[j].r);
+      const a = all[i], start = Math.max(t,next);
+      if (a.r > start) throw Error('选择了尚未到达的任务');
+      todo.delete(i);
+      t = start + a.p;
+      const late = Math.max(0,t-a.d);
+      wt += late*a.w;
+      wc += t*a.w;
+      if (late) tardy++;
+      steps.push({...a,start,end:t,late,wt:late*a.w});
+    }
+    const objective10 = 10*wt + lambda10*wc;
+    if (!Number.isSafeInteger(objective10)) throw Error('精度超界');
+    return {order,wt,wc,tardy,objective10,steps};
+  }
+  function checkPatch(rule) {
+    const [g,b,k] = rule;
+    if (rule.length !== 3 || !Number.isInteger(g) || g < -2 || g > 5 ||
+        ![0,1].includes(b) || ![0,1,2,4].includes(k)) throw Error('规则参数有误');
+  }
+  function run(jobs,rule=[-1,0,2],lambda10=0,once=-1) {
+    checkPatch(rule);
+    const [g,b,k] = rule, remaining = jobRows(jobs), order = [];
+    let t=0;
+    while (remaining.length) {
+      const {time, ready} = active(remaining,t);
+      const enable = g === -2 || (g >= 0 && +mask(ready,time)[g] === b);
+      const pick = select(ready,time,enable && (once<0 || once===order.length) ? k : 2);
+      order.push(pick.i);
+      remaining.splice(remaining.indexOf(pick),1);
+      t = time + pick.p;
+    }
+    return verify(jobs,order,lambda10);
+  }
+  // Cost of committing one candidate, then returning to the anchor. Only
+  // applicable to a fully announced list. No learning or evaluation labels.
+  function completion(remaining, first, time, lambda10) {
+    let score=0, left=remaining.slice(), a=first, t=time;
+    while (a) {
+      t += a.p;
+      score += a.w*(10*Math.max(0,t-a.d) + lambda10*t);
+      left.splice(left.indexOf(a),1);
+      if (!left.length) break;
+      const next = active(left,t);
+      t = next.time;
+      a = select(next.ready,t,2);
+    }
+    return score;
+  }
+  function repair(jobs,budget=12,lambda10=0) {
+    if (!Number.isInteger(budget) || budget<0 || budget>300) throw Error('试排预算须在 0 到 300 之间');
+    const original = run(jobs,[-1,0,2],lambda10);
+    const remaining = jobRows(jobs), order=[], trials=[];
+    let t=0, predicted=original.objective10, prefix=0, accepted=0;
+    while (remaining.length) {
+      const {ready,time} = active(remaining,t);
+      const base = select(ready,time,2);
+      const old = predicted, offsets = new Set([base.i]);
+      let pick=base;
+      const proposals=[];
+      for (const k of [0,1,4]) {
+        if (trials.length >= budget) break;
+        const alt=select(ready,time,k);
+        if (offsets.has(alt.i)) continue;
+        offsets.add(alt.i);
+        const next=prefix + completion(remaining,alt,time,lambda10);
+        const rec={step:order.length+1,base:base.id,alt:alt.id,k,before10:old,after10:next,accepted:false};
+        trials.push(rec);
+        proposals.push(rec);
+        if (next < predicted) {predicted=next;pick=alt;}
+      }
+      if (pick !== base) {
+        proposals.find(x=>x.alt===pick.id).accepted=true;
+        accepted++;
+      }
+      order.push(pick.i);
+      t=time+pick.p;
+      prefix += pick.w*(10*Math.max(0,t-pick.d) + lambda10*t);
+      remaining.splice(remaining.indexOf(pick),1);
+    }
+    const verified=verify(jobs,order,lambda10);
+    if (verified.objective10 !== predicted || predicted>original.objective10) throw Error('成本复核失败，禁止导出');
+    return {...verified,trials,accepted};
+  }
+  // A costed baseline portfolio: first try up to three constant coefficients.
+  // Remaining evaluations go to one-step deviations, all from the same anchor.
+  function portfolio(jobs,budget=12,lambda10=0) {
+    if (!Number.isInteger(budget) || budget<0 || budget>300) throw Error('试排预算须在 0 到 300 之间');
+    const base=run(jobs,[-1,0,2],lambda10);
+    const globalTrials=[];
+    let winner=base, policy='base';
+    for (const k of [0,1,4].slice(0,budget)) {
+      const p=run(jobs,[-2,0,k],lambda10);
+      globalTrials.push({k,objective10:p.objective10,wt:p.wt,wc:p.wc});
+      if (p.objective10 < winner.objective10) { winner=p; policy='static-'+k; }
+    }
+    const local=repair(jobs,budget-globalTrials.length,lambda10);
+    if (local.objective10 < winner.objective10) { winner=local; policy='local'; }
+    const final=verify(jobs,winner.order,lambda10);
+    if (final.objective10 !== winner.objective10 || final.objective10 > base.objective10)
+      throw Error('组合排程成本复核失败');
+    return {...final,policy,globalTrials,local,tried:globalTrials.length+local.trials.length};
+  }
+  function analyze(jobs,opt={}) {
+    const {mode='ready',budget=12,lambda10=0,rule=[2,1,4]}=opt;
+    if (!['ready','announced'].includes(mode)) throw Error('必须明确订单可见性');
+    const results={wspt:run(jobs,[-2,0,0],lambda10),base:run(jobs,[-1,0,2],lambda10),patch:run(jobs,rule,lambda10)};
+    if (mode==='announced') results.repair=portfolio(jobs,budget,lambda10);
+    return {version:2,mode,budget:mode==='ready'?0:budget,lambda10,rule,jobs,results,
+            selected:mode==='announced' && results.repair.policy!=='base' ? 'repair' : 'base'};
+  }
+  const api={parse,check,verify,inputCSV,scheduleCSV,run,repair,portfolio,analyze};
+  if (typeof module!=='undefined' && module.exports) {
+    module.exports=api;
+    if (require.main===module) {
+      try {
+        const fs=require('node:fs');
+        const [path,mode='ready',count='12',weight='0']=process.argv.slice(2);
+        if (!path) throw Error('node tools/dispatch_lab.js jobs.csv [ready|announced] [budget] [lambda10]');
+        const output=analyze(parse(fs.readFileSync(path,'utf8')),{mode,budget:Number(count),lambda10:Number(weight)});
+        process.stdout.write(JSON.stringify(output,null,2)+'\n');
+      } catch (err) { console.error(err.message);process.exitCode=1; }
+    }
+  } else {scope.RouteLab=api;}
+})(globalThis);
+</script>
+<script>/* Additional offline planner and optional per-job non-regression gate. */
+(function(scope){
+  'use strict';
+  const lab = typeof module!=='undefined' && module.exports ? require('./dispatch_lab.js') : scope.RouteLab;
+  const grid=[0,1,2,3,4,5,6,7,9,10,12,16];
+  function fixed(jobs,h,lambda10) {
+    const pending=jobs.map((_,i)=>i), order=[];
+    let t=0;
+    while(pending.length) {
+      t=Math.max(t,Math.min(...pending.map(j=>jobs[j][1])));
+      let original,weight,div,duration,due;
+      for(const j of pending) {
+        const [,release,p,d,w]=jobs[j];
+        if(release>t) continue;
+        const den=4*p+h*Math.max(0,d-t-p);
+        if(original!==undefined && (w*div-weight*den || w*duration-weight*p || due-d || original-j)<=0) continue;
+        original=j;div=den;weight=w;duration=p;due=d;
+      }
+      order.push(original);pending.splice(pending.indexOf(original),1);t+=duration;
+    }
+    return lab.verify(jobs,order,lambda10);
+  }
+  function hurt(ref,trial) {
+    const times=[];for(const x of ref.steps) times[x.i]=x.wt;
+    return trial.steps.filter(x=>x.wt>times[x.i]).map(x=>x.id);
+  }
+  function analyze(jobs,opt={}) {
+    const method=opt.method||'grid',protect=opt.protect===true;
+    if (!['combo','grid'].includes(method)) throw Error('未知试排方法');
+    const budget=opt.budget??12;
+    if (!Number.isInteger(budget) || budget<0 || budget>300) throw Error('预算范围有误');
+    const announced=opt.mode==='announced';
+    const x=lab.analyze(jobs,{...opt,mode:announced && method==='combo'?'announced':'ready'});
+    x.method=announced?method:'ready';x.protect=announced && protect;
+    if (!announced) return x;
+    const ref=x.results.base;
+    x.mode='announced';x.budget=budget;
+    if(method==='grid') {
+      let best=ref,policy='base';
+      const globalTrials=[];
+      for(const h of grid.slice(0,budget)) {
+        const v=fixed(jobs,h,x.lambda10),damage=hurt(ref,v);
+        const blocked=protect && damage.length>0;
+        globalTrials.push({k:h/4,objective10:v.objective10,wt:v.wt,wc:v.wc,blocked,harmCount:damage.length});
+        if (!blocked && v.objective10<best.objective10) {best=v;policy='static-'+h/4;}
+      }
+      x.results.repair={...best,policy,globalTrials,tried:globalTrials.length};
+    }
+    const trial=x.results.repair;
+    x.harmed=hurt(ref,trial);
+    x.veto=protect && x.harmed.length>0;
+    x.selected=!x.veto && trial.objective10<ref.objective10 ? 'repair' : 'base';
+    const chosen=x.results[x.selected];
+    if ((protect && hurt(ref,chosen).length) || chosen.objective10>ref.objective10)
+      throw Error('安全检查失败');
+    return x;
+  }
+  if (typeof module!=='undefined' && module.exports) {
+    module.exports={analyze,hurt};
+    if(require.main===module){
+      const fs=require('node:fs');
+      try{
+        const [file,mode='ready',method='grid',cap='12',guard='protect',weight='0']=process.argv.slice(2);
+        if (!file || !['ready','announced'].includes(mode) || !['protect','total'].includes(guard)) throw Error('node tools/dispatch_safety.js jobs.csv ready|announced grid|combo budget protect|total lambda10');
+        const out=analyze(lab.parse(fs.readFileSync(file,'utf8')),{mode,method,budget:Number(cap),protect:guard==='protect',lambda10:Number(weight)});
+        process.stdout.write(JSON.stringify(out,null,2)+'\n');
+      }catch(e){console.error(e.message);process.exitCode=1;}
+    }
+  }else scope.RouteSafety={analyze,hurt};
+})(globalThis);
+</script>
+<script>const examples={"demo": [["J01", 22, 10, 38, 2], ["J02", 2, 5, 61, 8], ["J03", 2, 13, 63, 10], ["J04", 18, 6, 48, 2], ["J05", 22, 7, 45, 4], ["J06", 18, 12, 60, 6], ["J07", 22, 5, 91, 6], ["J08", 6, 12, 38, 4], ["J09", 22, 9, 97, 8], ["J10", 6, 8, 36, 4], ["J11", 14, 6, 82, 6], ["J12", 6, 9, 27, 6]], "dynamic": [["A", 0, 1, 1, 1], ["B", 0, 1, 3, 2], ["C", 0, 2, 4, 3]], "low": [["A", 0, 2, 2, 3], ["B", 0, 1, 2, 2], ["C", 1, 1, 2, 1]], "high": [["A", 0, 2, 2, 3], ["B", 0, 1, 2, 2], ["C", 1, 1, 2, 5]], "panel": [["J01", 387, 11, 1756, 49], ["J02", 336, 69, 1240, 4], ["J03", 244, 51, 892, 30], ["J04", 117, 30, 1359, 5], ["J05", 93, 41, 589, 2], ["J06", 262, 75, 1215, 2], ["J07", 30, 99, 829, 2], ["J08", 340, 88, 989, 1], ["J09", 529, 86, 1890, 1], ["J10", 446, 98, 1482, 1], ["J11", 25, 91, 1440, 1], ["J12", 88, 13, 444, 1], ["J13", 241, 68, 805, 1], ["J14", 354, 82, 986, 3], ["J15", 240, 30, 1647, 5], ["J16", 378, 71, 791, 3], ["J17", 273, 97, 492, 2], ["J18", 184, 70, 761, 59], ["J19", 80, 24, 1348, 40], ["J20", 529, 46, 1888, 2], ["J21", 213, 40, 394, 44], ["J22", 74, 67, 225, 5], ["J23", 478, 86, 809, 41], ["J24", 514, 51, 1509, 4], ["J25", 342, 66, 1622, 20], ["J26", 200, 23, 1380, 1], ["J27", 125, 14, 710, 4], ["J28", 400, 19, 1474, 33], ["J29", 394, 40, 822, 44], ["J30", 338, 90, 718, 31], ["J31", 468, 15, 1901, 2], ["J32", 184, 11, 1665, 31], ["J33", 100, 24, 1699, 31], ["J34", 203, 59, 498, 1], ["J35", 283, 53, 1859, 4], ["J36", 38, 43, 520, 48], ["J37", 486, 19, 1723, 4], ["J38", 499, 70, 1428, 3], ["J39", 261, 97, 1180, 5], ["J40", 108, 24, 1314, 4], ["J41", 97, 100, 1665, 45], ["J42", 177, 86, 1695, 57], ["J43", 129, 100, 1651, 40], ["J44", 67, 61, 915, 5], ["J45", 304, 94, 951, 1], ["J46", 145, 89, 539, 3], ["J47", 202, 19, 1183, 2], ["J48", 44, 59, 663, 3], ["J49", 377, 66, 575, 46], ["J50", 182, 97, 1700, 1], ["J51", 124, 20, 501, 3], ["J52", 10, 39, 224, 3], ["J53", 22, 68, 636, 4], ["J54", 174, 64, 1760, 2], ["J55", 102, 75, 894, 50], ["J56", 283, 76, 687, 23], ["J57", 215, 56, 678, 2], ["J58", 255, 98, 1624, 1], ["J59", 270, 40, 1157, 3], ["J60", 406, 83, 2017, 3]]};</script>
+<script>'use strict';
+const $ = id=>document.getElementById(id);
+const lab=window.RouteLab;
+const fmt = x=>x.toLocaleString('zh-CN',{maximumFractionDigits:1});
+function esc(v) {
+  return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function signed(n) {
+  return '<b class="'+(n>0?'good':n<0?'bad':'')+'">'+(n>0?'+':'')+fmt(n)+'</b>';
+}
+function table(names,rows) {
+  return '<table><thead><tr>'+names.map(k=>'<th>'+k+'</th>').join('')+
+    '</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+}
+let session, mode='announced', focus=null;
+const labels={base:'基准',patch:'试验规则',wspt:'WSPT',repair:'组合试排'};
+const getJobs=()=>examples[$('choice').value];
+function chosenJob() {
+  const {results,selected}=session;
+  const ref=results.base.steps.find(s=>s.i===focus), selectedPath=results[selected].steps;
+  const pick=selectedPath.find(s=>s.i===focus);
+  const patch=results.patch.steps.find(s=>s.i===focus);
+  const text=' <b>'+esc(ref.id)+'</b>　到达 '+ref.r+'　工时 '+ref.p+'　交期 '+ref.d+'　权重 '+ref.w+
+    '<br>完工时间　基准 '+ref.end+'　试验 '+patch.end+'　导出 '+pick.end+
+    '　·　导出相对基准节省的加权拖期 '+signed(ref.wt-pick.wt);
+  $('detail').innerHTML=text;
+  document.querySelectorAll('.track button').forEach(b=>b.classList.toggle('chosen',Number(b.dataset.id)===focus));
+}
+function focusAt(id) {focus=id;chosenJob();}
+function render() {
+  const known=mode==='announced', scene=$('choice').value;
+  $('known').setAttribute('aria-pressed',String(known));
+  $('ready').setAttribute('aria-pressed',String(!known));
+  $('cap').hidden=!known;
+  $('scope').textContent=known?'按已知的完整清单试排。插单或工时变动后需要重算。':'每步只看已到达任务。导出基准回放，禁用未来信息。';
+  $('side').disabled=$('guard').value==='-2';
+  const rule=['guard','side','k'].map(k=>Number($(k).value));
+  $('budget').max=$('method').value==='grid'?'12':'48';
+  const lambda10=Number($('weight').value), budget=Number($('budget').value);
+  $('lambda').textContent=(lambda10/10).toFixed(1);
+  $('num').textContent=budget+' 次';
+  session=window.RouteSafety.analyze(getJobs(),{mode,rule,budget,lambda10,protect:$('protect').checked,method:$('method').value});
+  const {jobs,results,selected}=session;
+  const {base,patch,repair}=results, chosen=results[selected], gain=(base.objective10-chosen.objective10)/10;
+  const source=scene==='custom'?'本地工单':scene==='panel'?'开发集回放':'示例回放';
+  $('title').textContent=source+' · '+jobs.length+' 件任务';
+  $('note').textContent=scene==='demo'?'合成演示，特意选取了改动有利有弊的一组。点击色块可追踪同一工单。':
+    scene==='dynamic'?'试验规则持续偏好短作业。比较单次改动与持续改动，检查局部收益能否相加。':
+    ['high','low'].includes(scene)?'A、B 先到，C 在时刻 1 到达。切换两组未来权重，观察首步是否值得改动。':
+    scene==='panel'?'EXP-023 第 0 流，第 0 例。按下方表格追踪任务。':'仅在此设备内存中处理。点击工单检查分配与交期。';
+  const cards=[
+    ['基准目标',base.objective10/10,'固定 k = 2'],
+    ['导出目标',chosen.objective10/10,known?(session.veto?'保护生效 · 保留基准':repair.policy==='local'?'采用局部改排':repair.policy==='base'?'保留基准':'采用固定 k = '+repair.policy.slice(-1)):'已到达模式 · 基准'],
+    ['总目标减少',gain,base.objective10?(gain*1000/base.objective10).toFixed(1)+'% 相对基准':'基准已达零成本'],
+    ['拖期件数',chosen.tardy,'基准 '+base.tardy+' 件 · 共 '+jobs.length+' 件']];
+  $('kpis').innerHTML=cards.map(([name,n,note],i)=>'<div><small>'+name+'</small><strong class="'+(i===2?'good':'')+'">'+fmt(n)+'</strong><small>'+note+'</small></div>').join('');
+  const sections=known?['base','patch','repair','wspt']:['base','patch','wspt'];
+  const max=Math.max(1,...sections.map(a=>results[a].steps.at(-1).end));
+  $('lanes').innerHTML=sections.map(a=>{
+    const bars=results[a].steps.map(s=>{
+      const label=esc(s.id), title=esc(s.id+'　'+s.start+' → '+s.end+'　拖期 '+s.late);
+      return '<button data-id="'+s.i+'" class="'+(s.late?'late':'')+'" style="left:'+100*s.start/max+'%;width:'+100*s.p/max+
+        '%;min-width:1px" title="'+title+'" aria-label="'+title+'">'+(s.p/max>.045?label:'')+'</button>';
+    }).join('');
+    return '<div class="lane"><span>'+(a==='repair'?(session.veto?'已否决':session.method==='grid'?'网格试排':labels[a]):labels[a])+'</span><div class="track">'+bars+'</div><span>'+fmt(results[a].objective10/10)+'</span></div>';
+  }).join('');
+  $('axis').innerHTML=[0,1,2,3,4].map(q=>'<span>'+fmt(max*q/4)+'</span>').join('');
+  const impacts=base.steps.map(b=> {
+    const p=patch.steps.find(v=>v.i===b.i),c=chosen.steps.find(v=>v.i===b.i);
+    return {b,p,c,save:b.wt-c.wt};
+  }).sort((a,b)=>Math.abs(b.save)-Math.abs(a.save)||Math.abs(b.b.wt-b.p.wt)-Math.abs(a.b.wt-a.p.wt));
+  if (focus===null || focus>=jobs.length) focus=impacts[0].b.i;
+  chosenJob();
+  const harmed=impacts.filter(v=>v.save<0).length, helped=impacts.filter(v=>v.save>0).length;
+  const lead=known?'导出方案有 '+helped+' 件加权拖期减少，<b class="'+(harmed?'bad':'')+'">'+harmed+' 件增加</b>。':'仅比较已到达任务，导出基准顺序。';
+  $('summary').innerHTML=(session.veto?'<b class="bad">候选会损害 '+session.harmed.length+' 件任务，已退回基准。</b> ':session.protect?'<b class="good">逐单保护已生效。</b> ':'')+lead+' 试验规则相对基准的目标节省为 '+signed((base.objective10-patch.objective10)/10)+'。';
+  $('changes').innerHTML=table(['工单','基准','试验','导出','节省'],impacts.map(({b,p,c,save})=>[
+     '<button class="textbtn" data-id="'+b.i+'">'+esc(b.id)+'</button>',b.wt,p.wt,c.wt,signed(save)]));
+  $('finalTable').innerHTML=table(['顺位','编号','到达','工时','交期','权重','开工','完工','加权拖期'],chosen.steps.map((a,i)=>[i+1,esc(a.id),a.r,a.p,a.d,a.w,a.start,a.end,a.wt]));
+  if (known) {
+    $('traceTitle').textContent='改排记录 · '+repair.tried+' 次';
+    $('traceDesc').textContent=session.method==='grid'?'网格试排最多 12 个系数。有逐单损害的候选标注件数。':'先试固定规则，再独立试局部改排。局部采纳 '+repair.local.accepted+' 次。仅导出目标最低的一组。';
+    const rows=repair.globalTrials.map(x=>[x.blocked?'否决 '+x.harmCount+' 件':x.harmCount?'影响 '+x.harmCount+' 件':'全程','k = '+x.k,fmt(x.objective10/10),signed((base.objective10-x.objective10)/10)]);
+    for (const v of (repair.local?.trials||[])) rows.push([v.accepted?'第 '+v.step+' 步 ✓':'第 '+v.step+' 步',esc(v.base)+' → '+esc(v.alt),fmt(v.after10/10),signed((v.before10-v.after10)/10)]);
+    $('trace').innerHTML=rows.length?table(['范围','选择','试排目标','本次节省'],rows):'没有试排，沿用基准。';
+  } else {
+    $('traceTitle').textContent='动作分歧';
+    $('traceDesc').textContent='按相同顺位对照两条路径。首次分歧后，可选队列也可能不同。';
+    const rows=base.steps.flatMap((b,i)=>b.i===patch.steps[i].i?[]:[[i+1,esc(b.id),esc(patch.steps[i].id)]]);
+    $('trace').innerHTML=rows.length?table(['顺位','基准','试验'],rows):'两条路径完全一致。';
+  }
+  if (scene==='dynamic'||scene==='low'||scene==='high') {
+    const single=base.steps.map((_,i)=>lab.run(jobs,rule,lambda10,i));
+    const text=single.map((v,i)=>'只改第 '+(i+1)+' 步节省 '+signed((base.objective10-v.objective10)/10)).join('，');
+    $('summary').innerHTML+='<div class="detail">诊断回放　'+text+'。逐步单测均从基准出发，不能相加。此处仅做事后对照。</div>';
+  }
+}
+function reset() {
+  const scene=$('choice').value;
+  mode=scene==='custom'||scene==='dynamic'?'ready':'announced';
+  const small=['dynamic','low','high'].includes(scene);
+  $('method').value=scene==='custom'||scene==='panel'?'grid':'combo';$('protect').checked=scene==='custom';
+  $('weight').value='0';$('budget').value='12';$('guard').value=small?'0':'2';
+  $('side').value=small?'0':'1';$('k').value=small?'0':'4';focus=null;render();
+}
+function download(name,contents,csv=false) {
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv?'\uFEFF':'',contents],{type:csv?'text/csv;charset=utf-8':'application/json'}));
+  a.download=name;
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+$('choice').onchange=reset;
+$('reset').onclick=reset;
+for(const k of ['ready','known']) $(k).onclick=()=>{mode=k==='ready'?'ready':'announced';render();};
+for(const k of ['guard','side','k','weight','budget','method','protect']) $(k).oninput=render;
+for(const k of ['changes','lanes']) $(k).onclick=e=>{const b=e.target.closest('button[data-id]');if(b)focusAt(+b.dataset.id);};
+$('edit').onclick=()=>{$('error').textContent='';$('data').value=lab.inputCSV(getJobs());$('file').value='';$('modal').showModal();};
+$('close').onclick=()=>$('modal').close();
+$('file').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;
+  $('error').textContent='';
+  if(f.size>65536){$('error').textContent='文件超过 64 KB';$('data').value='';return;}
+  try{$('data').value=await f.text();}catch{$('error').textContent='无法读取文件';$('data').value='';}
+};
+$('apply').onclick=()=>{
+  try {
+    const jobs=lab.parse($('data').value);
+    if(!examples.custom)$('choice').add(new Option('本地导入 · 当前清单','custom'));
+    examples.custom=jobs;
+    $('choice').value='custom';reset();$('modal').close();
+  }catch(e){$('error').textContent=e.message;}
+};
+$('template').onclick=()=>download('RouteLab-example.csv',lab.inputCSV(examples.demo),true);
+$('audit').onclick=()=>download('RouteLab-audit.json',JSON.stringify(session,null,2));
+$('export').onclick=()=>download('RouteLab-schedule.csv',lab.scheduleCSV(session.results[session.selected]),true);
+reset();
+</script></body></html>

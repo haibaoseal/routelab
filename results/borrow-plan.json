@@ -1,0 +1,19 @@
+{
+  "timing": "exploratory after primary scores; no parameter fitted to savings",
+  "question": "Under the same total GPU count, are inter-VC permissions more valuable than changing the ranking policy?",
+  "budget_percent": [
+    0,
+    1,
+    2,
+    5,
+    10,
+    20
+  ],
+  "controls": [
+    "fit",
+    "sjf",
+    "k2"
+  ],
+  "rules": "Active VCs only. At first, fit own-quota requests in each VC, then permit a shared upper bound on sum of positive GPU excesses; no forced preemption. Globally oldest local winner breaks contention. Global cap always checked for new jobs. Same-prefix 64. Debt can exceed budget after quota drops; never increase excess then. Report hurt by >1h, affected VCs, risk transfers and unfinished. This changes Helios isolation and assumes fungible GPUs even on mixed Saturn. It is a hypothetical curve.",
+  "base": "within same sweep 0% fit; compare 5% fit and k2 as a fixed illustration; show all values"
+}

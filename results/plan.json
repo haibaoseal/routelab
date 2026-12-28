@@ -1,0 +1,48 @@
+{
+  "id": "SHADOW-01",
+  "phase": "exploratory design before policy scores, after checking trace schemas",
+  "scope": [
+    "kth",
+    "sdsc",
+    "hpc2n",
+    "helios_earth",
+    "helios_saturn",
+    "helios_uranus",
+    "helios_venus"
+  ],
+  "clock": "seconds; order submit, numeric local id; train strictly completed before midpoint clock, evaluate second half; historical pending and live warm start",
+  "end": "last eligible submit + 1 s, clipped at daily capacity coverage end for GPU; unfinished waits capped at end, no invented completion",
+  "inputs": "compatible requests; match recorded allocation on HPC; require known VC and capacity calendar on GPU; no deadline/weight labels",
+  "primary": "HPC published capacity; GPU VC daily snapshots (change at midnight); one pool per VC, allow running jobs to finish across shrinkage, no new starts above current quota",
+  "sensitivity": "GPU aggregate daily total, identical eligible jobs; risk of deployment not quantified",
+  "history": "independent censored descriptive benchmark; preserve same width occupancy on exact swaps separately",
+  "policies": [
+    "fit",
+    "easy",
+    "sjf",
+    "k2",
+    "guard_sjf",
+    "guard_k2",
+    "coarse_k2"
+  ],
+  "rank": "p = frozen median run by user-width, user, width, all (20 minimum except global), ceil to minutes max 10000. coarse removes user. k2 rank min p+2*max(0,60-floor(wait/60)), tie lower p, then arrival. invoke original C++ via rank-equivalent nonbusiness coordinates, no observed d,w. prefix first 64 currently quota-compatible waiting, skip oversized until calendar update",
+  "guard": "force fitting head once age >= 1h. blocked head has forecast reservation. easy uses that reservation always with FIFO fit, no Slurm equivalence",
+  "primary_comparisons": [
+    "guard_k2 vs easy",
+    "guard_k2 vs guard_sjf",
+    "guard_k2 vs coarse_k2"
+  ],
+  "metrics": [
+    "restricted total wait",
+    "p95/p99 wait",
+    "unfinished",
+    "benefit/harm all jobs",
+    "fraction hurt >1h",
+    "paired calendar blocks",
+    "agreements",
+    "estimated reservation overruns"
+  ],
+  "decision": "defer if adverse tails, worse unfinished or unresolved confounding; no production release, causal or cash claim",
+  "no_blind": true,
+  "no_paid": true
+}
