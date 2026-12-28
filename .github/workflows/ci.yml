@@ -1,0 +1,25 @@
+name: Offline verification
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify evidence and both native toolchains
+        run: |
+          g++ --version
+          clang++ --version
+          python3 -B tools/verify_summary.py
+          python3 -B -m unittest discover -s tests -v
+      - name: Replay the published negative control
+        run: |
+          code=0
+          python3 -B tools/wait_gate.py --published fit_5 --max-delayed-bp 200 --max-over-hour-bp 50 --max-delay-s 86400 > gate.json || code=$?
+          test "$code" -eq 1
+          python3 -c "import json; d=json.load(open('gate.json')); assert d['decision']=='hold' and set(d['failed_checks'])=={'Saturn','Venus'}"

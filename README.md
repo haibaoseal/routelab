@@ -1,5 +1,7 @@
 # RouteLab · 算法发现与调度回放
 
+[![离线验收](https://github.com/haibaoseal/routelab/actions/workflows/ci.yml/badge.svg)](https://github.com/haibaoseal/routelab/actions/workflows/ci.yml)
+
 **如果一种排序规则在七条生产轨迹中赢了五条，却让全部作业合计多等了 7.90%，应该上线吗？**
 
 RouteLab 用 Python 生成和验证候选规则，用 C++17 回放排队与资源占用。每项实验都区分策略能看到的输入、模拟器掌握的真实工时和事后分析使用的信息。实验记录能帮助判断哪些决策值得改，改动会伤害谁，以及换一种编译方式能否降低试验成本。
@@ -7,6 +9,12 @@ RouteLab 用 Python 生成和验证候选规则，用 C++17 回放排队与资�
 [轨迹分析](docs/TRACE_SHADOW.md) · [数据复现](results/README.md) · [算法与编译实验](docs/EXPERIMENTS.md) · [Slurm 账本适配](docs/SLURM_REPLAY.md)
 
 ## 三分钟上手
+
+**已有两份调度结果时**，用[逐作业等待检查](docs/WAIT_GATE.md)对比两个 CSV。工具会拒绝作业缺失和观察窗不一致的对照，按集群报告尾延迟和受损作业，并返回机器可读的判定。用下面的公开负例可以复现一项总等待下降 65.12% 却触发两处集群风险的方案。预期返回 `hold`，退出码 1。阈值是示例。
+
+```bash
+python3 -B tools/wait_gate.py --published fit_5 --max-delayed-bp 200 --max-over-hour-bp 50 --max-delay-s 86400
+```
 
 下载仓库后可直接双击两个 HTML 文件，均无需服务端或密钥。
 
@@ -54,6 +62,6 @@ python3 -B lab.py --rules examples/proposals.json --train-only --out train.json
 python3 -B diagnose.py --rules examples/proposals.json --out feedback.json
 ```
 
-发布版在带 FTLC 的环境通过 119 项测试。移除 FTLC 后 108 项通过，11 项原生测试跳过。完整[五臂复现步骤](docs/EXPERIMENTS.md)和[七轨迹复现步骤](results/README.md)另列。公开版只保留研究代码、说明、合成测试和汇总数据。请在仓库外或 `runs/` 中处理本地工作负载，避免提交输入、账号配置或模型日志。
+公开版在带 FTLC 0.4.26 的 WSL2 环境通过 127 项测试。GitHub CI 使用 GCC 与 Clang，无 FTLC 时跳过需要该工具链的测试。完整[五臂复现步骤](docs/EXPERIMENTS.md)和[七轨迹复现步骤](results/README.md)另列。公开版只保留研究代码、说明、合成测试和汇总数据。请在仓库外或 `runs/` 中处理本地工作负载，避免提交输入、账号配置或模型日志。
 
 数据由 [SenseTime HeliosData](https://github.com/S-Lab-System-Group/HeliosData) 和 [Parallel Workloads Archive](https://www.cs.huji.ac.il/labs/parallel/workload/logs.html) 提供。署名、筛选规则与使用条件见 [GPU](docs/TRACE_GPU.md)、[HPC](docs/TRACE_HPC.md) 和 [SDSC 声明](results/sdsc.NOTICE.txt)。
