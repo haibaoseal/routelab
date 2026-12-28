@@ -114,15 +114,25 @@ def rows(path):
             yield key, row[1], submit, end, int(row[5]) if row[5] else end
 
 
+def paired_rows(base, new):
+    """Yield matching rows without exposing job IDs in errors or reports."""
+    from itertools import zip_longest
+
+    for line, (a, b) in enumerate(zip_longest(rows(base), rows(new)), start=2):
+        if a is None or b is None or a[:4] != b[:4]:
+            raise ValueError(
+                f"job cohort, queue, arrival or observation window changed at record {line}"
+            )
+        (cluster, _), queue, submit, end, start = a
+        yield cluster, queue, submit, end, start, b[4]
+
+
 def pair_csv(base, new):
     cohorts = {}
-    for a, b in zip(rows(base), rows(new), strict=True):
-        if a[:4] != b[:4]:
-            raise ValueError("job cohort, queue, arrival or observation window changed")
-        (cluster, _), queue, submit, end, start = a
+    for cluster, queue, submit, end, start, candidate in paired_rows(base, new):
         if cluster not in cohorts:
             cohorts[cluster] = Cohort(end)
-        cohorts[cluster].add(queue, submit, end, start, b[4])
+        cohorts[cluster].add(queue, submit, end, start, candidate)
     if not cohorts:
         raise ValueError("empty cohort")
     return {key: group.stats() for key, group in cohorts.items()}

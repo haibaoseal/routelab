@@ -24,3 +24,10 @@ jobs:
           python3 -B tools/wait_gate.py --published fit_5 --max-delayed-bp 200 --max-over-hour-bp 50 --max-delay-s 86400 > gate.json || code=$?
           test "$code" -eq 1
           python3 -c "import json; d=json.load(open('gate.json')); assert d['decision']=='hold' and set(d['failed_checks'])=={'Saturn','Venus'}"
+      - name: Catch a queue tail regression hidden in cluster totals
+        run: |
+          code=0
+          python3 -B tools/queue_review.py examples/queues-base.csv examples/queues-trial.csv --max-delayed-bp 200 --max-over-hour-bp 50 --max-delay-s 86400 --html review.html > queues.json || code=$?
+          test "$code" -eq 1
+          test -s review.html
+          python3 -c "import json; d=json.load(open('queues.json')); assert d['cluster_gate']['decision']=='review' and d['decision']=='hold' and d['queues'][0]['checks']==['p99','delayed']"

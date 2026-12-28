@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>逐队列等待复核 · RouteLab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#1c3044;background:#f5f6f6;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1340px;margin:0 auto;padding:38px 4%}header{display:flex;justify-content:space-between;gap:1rem;align-items:baseline;border-bottom:3px solid #173550;padding-bottom:12px}header b{font-size:20px}header span,footer{color:#4a5e6c}
+h1{font-size:clamp(24px,3vw,35px);letter-spacing:.02em;line-height:1.4;margin:30px 0 16px}
+h2{font-size:19px;margin:28px 0 10px}dl{display:grid;grid-template-columns:repeat(4,1fr);margin:0 0 12px;border-block:1px solid #b9c6ce;background:#fff}
+dl div{padding:14px 17px}dt{font-size:13px;color:#435968}dd{font:600 21px/1.5 system-ui;margin:3px 0 0}
+dd,td{font-variant-numeric:tabular-nums}input{accent-color:#073d5f}input+label{cursor:pointer;padding:5px 8px 5px 3px}
+input:checked~section .clear{display:none}input:checked~.notice{display:inline}
+.notice{display:none;color:#713900;font-size:13px}section{overflow:auto;background:white;border:1px solid #c5cfd5;margin-top:12px;max-height:58vh}section:focus-visible{outline:3px solid #127794}
+table{border-collapse:separate;border-spacing:0;width:100%;text-align:right;font-size:14px;white-space:nowrap}
+th,td{padding:13px 12px;border-bottom:1px solid #d6dfe4}th{position:sticky;top:0;background:#e8edf0;color:#324858;font-size:13px}
+:is(td,th):nth-child(-n+2),:is(td,th):last-child{text-align:left}
+td:nth-child(-n+2),td:last-child{white-space:normal;min-width:110px;overflow-wrap:anywhere}
+.hit td:last-child{color:#903008;font-weight:bold}.hit{background:#fff6ed}
+tbody tr:hover{outline:1px solid #567999;outline-offset:-1px}
+footer{font-size:14px;margin-top:22px}summary{cursor:pointer;font-weight:600}details p{max-width:76ch}
+@media(max-width:740px){main{padding:20px 14px}dl{grid-template-columns:1fr 1fr}header span{font-size:12px}dd{font-size:18px}}
+@media screen and (max-width:740px){
+section{max-height:none}thead{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+table,tbody{display:block}tbody tr{display:grid;grid-template-columns:1fr 1fr;border-bottom:2px solid #9bafbe}
+tbody td,tbody td:nth-child(-n+2),tbody td:last-child{display:block;min-width:0;text-align:left;padding:6px 12px;white-space:normal;overflow-wrap:anywhere}
+td:before{display:block;content:attr(data-field);color:#576a7c;font-size:12px}header span{text-align:right}
+}
+@media print{body{background:white}main{padding:0}section{max-height:none;overflow:visible}input,label,.notice{display:none!important}
+input:checked~section .clear{display:table-row}table,th{font-size:9pt}td,th{padding:5px}td:nth-child(-n+2),td:last-child{min-width:0}tr{break-inside:avoid}}
+</style>
+<main>
+<header><b>RouteLab</b><span>等待时间复核 &nbsp; / &nbsp; 配对回放</span></header>
+<h1>逐队列检查 · @DECISION@</h1>
+<dl>
+<div><dt>触发检查的队列</dt><dd>@HELD@ / @TOTAL@</dd></div>
+<div><dt>节省的等待时间（秒）</dt><dd>@SAVED@</dd></div>
+<div><dt>配对作业数</dt><dd>@JOBS@</dd></div>
+<div><dt>原集群判定</dt><dd>@PARENT@</dd></div>
+</dl>
+<p>@REASONS@。任一队列触发限制，或原集群判定为暂缓，均应暂停推进。</p>
+<h2>队列明细</h2>
+<input type="checkbox" id="blocked"><label for="blocked">只看触发限制的队列（@HELD@）</label>
+<span class="notice">筛选仅影响表格显示，打印保留全部队列。</span>
+<section tabindex="0" aria-label="等待时间与延后风险对照">
+<table>
+<thead><tr>@HEADINGS@</tr></thead>
+<tbody>@ROWS@</tbody>
+</table>
+</section>
+<footer>
+<p>箭头左侧为基线，右侧为候选。上限为延后 @BP@ 基点、超过一小时 @HOUR@ 基点、单作业最多延后 @DELAY@ 秒。</p>
+<details><summary>如何解读结果</summary>
+<p>10,000 基点等于 100%。延后比例使用各自队列的作业总数。严格超过 3,600 秒才算超一小时。等待在观察窗末截断。P99 使用最近秩，小队列中可能恰好取到最大值。此结果只针对本次样本和阈值，通过后仍需独立验证。</p></details>
+</footer>
+</main>
+</html>
