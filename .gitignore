@@ -14,6 +14,12 @@ __pycache__/
 *.tsv
 *.psv
 *.starts
+*.first_starts
+*.final_starts
+*.preemptions
+*.extensions
+*.gcc
+*.clang
 *.stats
 *.zip
 *.gz
@@ -54,6 +60,7 @@ __pycache__/
 !examples/proposals.json
 !policy/model.json
 !results/summary.json
+!/results/shadow_v4.json
 !results/plan.json
 !results/quality.json
 !results/borrow-plan.json

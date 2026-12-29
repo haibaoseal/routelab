@@ -2,11 +2,22 @@
 
 [![离线验收](https://github.com/haibaoseal/routelab/actions/workflows/ci.yml/badge.svg)](https://github.com/haibaoseal/routelab/actions/workflows/ci.yml)
 
-**如果一种排序规则在七条生产轨迹中赢了五条，却让全部作业合计多等了 7.90%，应该上线吗？**
+**开放 10% 的借用预算，模拟总等待减少 31.59%。哪些作业反而等得更久？**
 
 RouteLab 用 Python 生成和验证候选规则，用 C++17 回放排队与资源占用。每项实验都区分策略能看到的输入、模拟器掌握的真实工时和事后分析使用的信息。实验记录能帮助判断哪些决策值得改，改动会伤害谁，以及换一种编译方式能否降低试验成本。
 
-[轨迹分析](docs/TRACE_SHADOW.md) · [数据复现](results/README.md) · [算法与编译实验](docs/EXPERIMENTS.md) · [Slurm 账本适配](docs/SLURM_REPLAY.md)
+[SHADOW-04 调度验证](docs/TRACE_SHADOW_V4.md) · [C++17 单头文件](policy/routelab_shadow_policy.hpp) · [基础回放](docs/TRACE_SHADOW.md) · [算法与编译实验](docs/EXPERIMENTS.md) · [Slurm 账本适配](docs/SLURM_REPLAY.md)
+
+## SHADOW-04 · 按时间切分验证
+
+| 离线对照 | 结果 | 如何核对 |
+|---|---|---|
+| 四个 GPU 集群，61 个队列，265,847 个作业 | 固定先到可运行策略（Fit），借用预算从 0 调至 10%，总等待下降 **31.59%**。7,101 件延后，325 件多等超过 1 小时 | [借用与分组结果](docs/TRACE_SHADOW_V4.md) |
+| 单队列借入上限收紧到自身配额的 50% | 多等超过 1 小时的作业从 325 降到 284，配额稳定的 44 个队列中却从 **201 增至 246**。暂缓推广 | [汇总数据](results/shadow_v4.json) |
+| 七条完整轨迹，无跨队列借用 | 按开发期选用动态回填，总等待比统一回填少 **11.49%**，仍比统一 Fit 多 **0.86%** | [离线交互页面](RouteLab-Shadow-v4.html) |
+| 调度核与可移植策略库 | 联合核 86 批、904 个场景，GCC 和 Clang 的 774 份输出逐字节一致。另在 7 个场景中核对 **130,090 作业次**，策略库逐动作一致。GCC 四类操作微基准 P50 为 45–722 ns | [命令行工具](policy/routelab_shadow_cli.cpp) · [合成测试](tests/test_shadow_v4.py) |
+
+在仓库根目录运行 `python3 -B tools/verify_shadow_v4.py` 可复算汇总、检查开发期选型和离线页面。用[三个合成作业](docs/TRACE_SHADOW_V4.md#先复算再运行一个小例子)可以复现一次借用导致的等待转移。完整轨迹的逐事件对照为历史实验结果。公开版不分发原始作业记录。
 
 ## 三分钟上手
 
@@ -18,8 +29,9 @@ RouteLab 用 Python 生成和验证候选规则，用 C++17 回放排队与资�
 python3 -B tools/wait_gate.py --published fit_5 --max-delayed-bp 200 --max-over-hour-bp 50 --max-delay-s 86400
 ```
 
-下载仓库后可直接双击两个 HTML 文件，均无需服务端或密钥。
+下载仓库后可直接双击以下 HTML 文件，均无需服务端或密钥。
 
+- [RouteLab Shadow 04](RouteLab-Shadow-v4.html) 对照开发期和验证期，切换借入上限、保底卡数、队列分组和抢占规则，查看双编译器延迟分位数。
 - [RouteLab Shadow](RouteLab-Shadow.html) 查看真实轨迹汇总。默认 5% 借用额度下，进入「风险复核」查看 Saturn 和 Venus 为何未通过。按集群筛选，调整上限并导出复核 JSON。判定只适用于选中的样本。
 - [RouteLab Dispatch](RouteLab-Dispatch.html) 导入有交期和权重的单机 CSV，比较当前可见任务与完整清单。在「逐单影响」中筛选变差的工单，点击编号定位排程，再启用逐单保护重算。筛选不会裁剪导出清单。请勿把多节点 GPU 日志直接作为单机订单导入。
 
@@ -33,7 +45,7 @@ python3 -B tools/compile_policy.py runs/policy
 
 第一条核对 JSON、场景 CSV 和 HTML 中的数字。第二条生成四个合成任务，把 `runs/slurm-demo/jobs.csv` 导入 Dispatch 即可检查排程。第三条导出标准 C++17 [策略源码与 C 接口](policy/rl_policy.h)。查询当前队列的函数 `rl_pick` 返回就绪表内的下标，输入非法时返回 −1。
 
-## 七条轨迹的决策记录
+## SHADOW-01 · 七条轨迹的基础回放
 
 | 比较 | 离线观察 | 对部署的含义 |
 |---|---|---|
@@ -64,6 +76,6 @@ python3 -B lab.py --rules examples/proposals.json --train-only --out train.json
 python3 -B diagnose.py --rules examples/proposals.json --out feedback.json
 ```
 
-公开版在带 FTLC 0.4.26 的 WSL2 环境通过 127 项测试。GitHub CI 使用 GCC 与 Clang，无 FTLC 时跳过需要该工具链的测试。完整[五臂复现步骤](docs/EXPERIMENTS.md)和[七轨迹复现步骤](results/README.md)另列。公开版只保留研究代码、说明、合成测试和汇总数据。请在仓库外或 `runs/` 中处理本地工作负载，避免提交输入、账号配置或模型日志。
+公开版在带 FTLC 0.4.26 的 WSL2 环境通过 144 项测试。GitHub CI 使用 GCC 与 Clang，无 FTLC 时跳过需要该工具链的测试。完整[五臂复现步骤](docs/EXPERIMENTS.md)和[七轨迹复现步骤](results/README.md)另列。公开版只保留研究代码、说明、合成测试和汇总数据。请在仓库外或 `runs/` 中处理本地工作负载，避免提交输入、账号配置或模型日志。
 
 数据由 [SenseTime HeliosData](https://github.com/S-Lab-System-Group/HeliosData) 和 [Parallel Workloads Archive](https://www.cs.huji.ac.il/labs/parallel/workload/logs.html) 提供。署名、筛选规则与使用条件见 [GPU](docs/TRACE_GPU.md)、[HPC](docs/TRACE_HPC.md) 和 [SDSC 声明](results/sdsc.NOTICE.txt)。

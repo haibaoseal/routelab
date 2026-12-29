@@ -4,6 +4,14 @@
 
 ## 只核对汇总数据
 
+运行 `python3 -B tools/verify_shadow_v4.py` 核对 [SHADOW-04 汇总](shadow_v4.json)和[新版交互页](../RouteLab-Shadow-v4.html)。需要重建时加 `--build`。详见[调度验证与合成示例](../docs/TRACE_SHADOW_V4.md)。
+
+- `traces` 的开发期候选值依次为总等待秒数、回填超时百分比。选型只用开发期。验证期的两个基准按总秒数汇总后计算相对变化。
+- `columns` 给出 `grid` 每行的字段顺序。可用 `dict(zip(data["columns"], row, strict=True))` 读取。共 10 个对照、120 个非抢占配置和 45 个抢占模拟配置。`all`、`stable`、`drift`、`excl` 分别表示验证期全体、配额稳定组、漂移组和剔除 Saturn 的样本。
+- `matrix` 和 `parity` 记录历史实验的分组核验数量，`latency` 为本机微基准。只附聚合结果，不含集群账本、逐作业输出或编译产物。
+
+### SHADOW-01 基础汇总
+
 在仓库根目录执行 `python3 -B tools/verify_summary.py`。只需 Python 3.10+ 标准库。脚本核对 [JSON](summary.json)、[72 行场景表](stable.csv)与[离线页面](../RouteLab-Shadow.html)，按总秒数计算比例，并检查各场景提前、推迟和不变的件数。该命令不重建原始作业事件。
 
 | 文件 | 能复核什么 |

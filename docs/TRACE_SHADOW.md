@@ -1,5 +1,7 @@
 # RouteLab 生产调度影子回放 01
 
+**后续验证见 [SHADOW-04 · GPU 配额借用与动态回填](TRACE_SHADOW_V4.md)。** 新版在开发期选出 61 个队列，用后续时段的 265,847 个作业复核借用收益与尾部损害，附 [C++17 策略库](../policy/routelab_shadow_policy.hpp)和[离线交互页](../RouteLab-Shadow-v4.html)。本页保留初次回放的完整口径。
+
 2026-12-28　·　[打开离线回放台](../RouteLab-Shadow.html)　·　[逐场景 CSV](../results/stable.csv)　·　[汇总 JSON](../results/summary.json)　·　[复核与复跑](../results/README.md)
 
 ## 当前决定

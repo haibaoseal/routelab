@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-%%SCRIPT_HASH%%'; style-src 'sha256-%%STYLE_HASH%%'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RouteLab · 集群调度影子回放 04</title>
+<style>
+:root{--ink:#142f34;--muted:#52686b;--paper:#f4f6f4;--line:#dce5e1;--teal:#006e5b;--mint:#dff4ed;--rust:#ac431b;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.65 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main,header>div,footer{width:min(1120px,92%);margin:auto}
+header{background:white;border-bottom:1px solid var(--line)}
+header>div,.brand,.row,.title,.foot,.legend{display:flex;align-items:center;gap:12px}
+header>div,.row,.title,.foot{justify-content:space-between}
+header>div{height:66px} .brand{font-size:21px;font-weight:720;letter-spacing:-.6px}
+.version{font:600 12px/1.1 Consolas,monospace;letter-spacing:1.2px;border-left:1px solid #cbd6d2;padding-left:15px;color:var(--muted)}
+.meta,small,.hint,.caption,footer{font-size:13px;color:var(--muted)}.meta{display:flex;align-items:center;gap:12px}
+.meta:before{content:"";width:7px;height:7px;border-radius:50%;background:#02816b}
+h1,h2,h3,p{margin:0}h1{font-size:30px;letter-spacing:-.8px;line-height:1.4}
+.title{margin:27px 0 19px}.title p{margin-top:5px;color:var(--muted);font-size:14px}
+.flag{border:1px solid #ead3b1;background:#fff7e9;color:#884316;padding:4px 11px;border-radius:6px;font-size:13px;font-weight:600;white-space:nowrap}
+nav{display:flex;gap:32px;border-bottom:1px solid #cedbd6;margin-bottom:20px}
+button,select{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+button:focus-visible,select:focus-visible{outline:3px solid #337bbb;outline-offset:2px}
+[role=tab]{border-bottom:3px solid transparent;padding:9px 3px 11px;color:var(--muted);font-weight:600}
+[role=tab][aria-selected=true]{border-color:var(--teal);color:var(--teal)}
+[role=tab]:hover{color:var(--teal)}
+[hidden]{display:none!important}
+.hero{display:grid;grid-template-columns:1.25fr 1fr 1fr;background:#103e3c;color:white;border-radius:14px;padding:24px 4px;margin-bottom:18px;position:relative;isolation:isolate}
+.hero>div{padding:0 30px;min-width:0}.hero>div+div{border-left:1px solid #ffffff30}
+.hero span,.hero small{display:block;color:#daebe6;font-size:13px}
+.hero b{font-size:clamp(27px,3vw,39px);line-height:1.38;letter-spacing:-.8px}.hero .down{color:#8af0cb}.hero .up{color:#ffbd90}.hero small{color:#bbd2ce}
+.hero i{font-size:14px;font-style:normal;margin-left:7px}
+.grid{display:grid;gap:18px;grid-template-columns:minmax(0,1.83fr) minmax(0,1fr);align-items:start}
+.card{background:white;border:1px solid var(--line);border-radius:14px;padding:23px;min-width:0}
+h2{font-size:19px;line-height:1.5}h3{font-size:16px;margin:16px 0 6px}
+.hint{margin:4px 0 15px}.seg{display:flex;gap:3px;padding:3px;border-radius:8px;background:#eff3f1}
+.seg button{font-size:13px;padding:4px 13px;border-radius:6px;font-weight:600;color:var(--muted)}
+.seg [aria-pressed=true]{background:white;color:var(--teal);box-shadow:0 1px 4px #153f3520}
+.chart{font-size:14px;border-top:1px solid var(--line);padding-top:4px}
+.line{border-radius:8px;display:grid;align-items:center;grid-template-columns:76px 1fr 86px 78px;gap:9px;width:100%;padding:11px 12px;text-align:right}
+.line>:first-child{text-align:left}.line[aria-pressed=true]{background:#e4f5ef;box-shadow:inset 3px 0 0 #01866f}
+button.line:hover{background:#eff8f5}.line svg{width:100%;height:20px;display:block}
+.col{font-size:12px;color:var(--muted);padding:9px 12px}
+.col span:nth-child(2){text-align:center}
+.pos{color:var(--rust)}.neg{color:var(--teal)}.flat{color:var(--muted)}
+.legend{flex-wrap:wrap;gap:18px;color:var(--muted);font-size:12px;padding:13px 0 0;border-top:1px solid var(--line);margin-top:10px}
+.legend span:before{content:"";display:inline-block;background:#d67642;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.legend span:first-child:before{background:#118671}
+.eyebrow{font:600 12px/1.4 Consolas,monospace;letter-spacing:1px;color:var(--teal)}
+#detail h2{font-size:24px;margin-top:5px}
+.pair{display:flex;align-items:baseline;gap:12px;margin:11px 0}.pair b{font-size:22px}
+.rule{background:#f0f6f3;font-size:14px;padding:12px 15px;border-radius:8px;margin-top:12px}
+.dl{font-size:14px}.dl>div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #e6eeeb}
+.dl span{color:var(--muted)}.dl b{text-align:right}
+.foot{margin-top:17px;gap:15px;align-items:baseline}
+.caption{margin-top:13px}.accent{color:var(--teal)}
+.controls{display:flex;flex-wrap:wrap;gap:14px;margin:4px 0 18px}
+label{flex:1;color:var(--muted);font-size:13px;min-width:110px}
+select{margin-top:4px;background:#fff;border:1px solid #b9cbc4;border-radius:7px;padding:8px;width:100%;font-size:14px;font-weight:600;color:var(--ink)}
+table{border-collapse:collapse;text-align:right;width:100%;font-size:14px}
+th{color:var(--muted);font-size:12px;font-weight:500;background:#f3f6f5}
+td,th{padding:10px 9px;border-bottom:1px solid var(--line)}
+td:first-child,th:first-child{text-align:left}tbody tr:hover{background:#f6f9f7}
+.picked{background:#e4f5ef;color:#005845;font-weight:600}
+.note{font-size:14px;margin-top:15px}.note b{color:#00624e}
+#reduce,#speed{margin-top:18px}.wide{grid-column:1/-1}
+footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin:25px auto;padding:16px 0;border-top:1px solid var(--line)}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.hero>div{padding:0 16px}.card{padding:19px}.hero{grid-template-columns:1.1fr 1fr 1fr}nav{gap:20px}}
+@media(max-width:650px){
+body{font-size:14px}main,header>div,footer{width:calc(100% - 28px)}.meta time,.version+.date{display:none}
+header>div{height:55px}.brand{gap:9px;font-size:18px}.brand svg{width:28px}.version{padding-left:10px;font-size:11px}
+.title{margin:21px 0 12px;align-items:start;position:relative}.title p{font-size:13px}h1{font-size:23px}.flag{position:absolute;top:2px;right:0;font-size:11px;padding:3px 7px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-bottom:14px}
+[role=tab]{padding:9px 0;font-size:14px}.hero{grid-template-columns:1fr 1fr;padding:16px 2px;margin-bottom:13px}
+.hero>div{padding:0 13px}.hero>div:first-child{grid-column:1/-1;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #ffffff30}
+.hero>div:nth-child(2){border-left:none}.hero b{font-size:25px}.hero>div:first-child b{font-size:30px}
+.hero small,.hero span{font-size:12px}.hero i{font-size:12px}
+.card{padding:15px}.grid{gap:13px}h2{font-size:17px}.seg button{padding:4px 9px;font-size:12px}
+.row{flex-wrap:wrap;gap:8px}.line{grid-template-columns:58px minmax(35px,1fr) 63px 57px;gap:4px;padding:11px 6px;font-size:12px}.col{font-size:11px}
+.legend{gap:11px}.hint,.caption,footer{font-size:12px}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}.controls label{min-width:0}
+select{font-size:13px;padding:8px 4px}td,th{font-size:12px;padding:9px 3px}
+.stack thead{display:none}.stack,.stack tbody{display:block}.stack tr{display:grid;grid-template-columns:1fr 1fr;gap:6px 13px;text-align:left;border-bottom:1px solid var(--line);padding:10px 8px}
+.stack td{display:block;padding:0;border:none;font-size:14px}.stack td:first-child{grid-column:1/-1;font-weight:650}
+.stack td+td:before{content:attr(data-label);display:block;color:var(--muted);font-size:11px;font-weight:400}
+}
+@media(max-width:650px){.pair{gap:7px;justify-content:space-between}.pair small{white-space:nowrap;font-size:12px}.pair b{font-size:clamp(15px,4.5vw,19px)}}
+@media(max-width:345px){.flag{display:none}.line{grid-template-columns:51px minmax(14px,1fr) 57px 55px;padding:10px 3px}.hero span{font-size:11px}.pair{gap:3px}}
+</style></head><body>
+<header><div>
+<div class="brand"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 36 36">
+<rect width="36" height="36" rx="10" fill="#006d5b"/>
+<path d="M9 26V13q0-4 4-4h10a5 5 0 0 1 0 10H13l12 8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="25" cy="27" r="3" fill="#a1f5ce"/><circle cx="9" cy="26" r="3" fill="#a1f5ce"/></svg>
+RouteLab <span class="version">SHADOW 04</span></div>
+<div class="meta">公开汇总 <time>2026.12.29</time></div></div></header>
+<main>
+<div class="title"><div><h1>集群调度影子回放</h1><p>用公开作业轨迹比较调度策略，追踪等待时间和受损作业。</p></div><span class="flag">暂缓上线</span></div>
+<nav aria-label="实验视图" role="tablist">
+<button role="tab" id="t0" aria-controls="overview" aria-selected="true">回填策略</button>
+<button role="tab" id="t1" aria-controls="quota" aria-selected="false">配额借用</button>
+<button role="tab" id="t2" aria-controls="preempt" aria-selected="false">抢占模拟</button>
+<button role="tab" id="t3" aria-controls="audit" aria-selected="false">审计与性能</button>
+</nav>
+<section id="overview" role="tabpanel" aria-labelledby="t0">
+<div class="hero" id="primary"></div>
+<div class="grid">
+<article class="card">
+<div class="row"><h2>七条轨迹的等待变化</h2><div class="seg" id="period"><button aria-pressed="false">开发期</button><button aria-pressed="true">验证期</button></div></div>
+<p class="hint">相对先到可运行（Fit）的总等待变化。点选轨迹查看详情。</p>
+<div id="chart" class="chart"></div>
+<div class="legend"><span>等待缩短</span><span>等待增加</span>柱长表示变化幅度</div>
+<p class="caption">开发期取时间轴的 50%–75%，验证期取最后 25%。开发期总等待较 Fit 至少减少 2% 且回填超时率不超过 5% 时，才在验证期启用动态回填。七条轨迹均不借用配额。</p>
+</article>
+<aside class="card" id="detail" aria-live="polite"></aside>
+</div>
+</section>
+<section id="quota" role="tabpanel" aria-labelledby="t1" hidden>
+<div class="hero" id="quotaHead"></div>
+<div class="grid">
+<article class="card">
+<h2>单队列借用上限</h2><p class="hint">全局预算为集群容量的 10%。选取排序方式和队列范围，对照五档借用下限。</p>
+<div class="controls">
+<label>排序与回填<select id="mode"><option value="fit">Fit</option><option value="k2">K2</option><option value="easy_dynbf">EASY 回填</option><option value="gk2_dynbf">K2 回填</option></select></label>
+<label>借入上限<select id="bc"><option>25%</option><option selected>50%</option><option>100%</option></select></label>
+<label>借出上限<select id="lc"><option>75%</option><option selected>100%</option></select></label>
+<label>验证期范围<select id="scope"><option value="all">全部 61 队列</option><option value="stable">稳定 44 队列</option><option value="drift">漂移 17 队列</option><option value="excl">去除 Saturn</option></select></label>
+</div><div id="floorTable" aria-live="polite"></div>
+<p class="caption">借入额度取“配额 × 借入上限”与下限卡数的较大值，仍受全局预算约束。零配额队列不可借入。不限指取消单队列借入上限。各行的延后均以不借用的 Fit 为基准。</p>
+</article>
+<aside class="card"><span class="eyebrow">HELIOS / OOT</span><h2>谁承担了额外等待？</h2>
+<p class="hint">固定 Fit 与 100% 借出上限，将借入从不限改为 50%，下限为 0 卡。</p>
+<div id="split" class="dl"></div>
+<p class="rule">合计受损数减少，但稳定队列中受损的作业更多。稳定与漂移按验证期事后分组，只用于解释差异。</p>
+<p id="pickNote" class="caption"></p></aside>
+</div></section>
+<section id="preempt" role="tabpanel" aria-labelledby="t2" hidden>
+<div class="hero" id="reclaimHead"></div>
+<article class="card"><div class="row"><h2>被打断的算力与作业延后</h2><span class="flag" id="cf">反事实模拟</span></div>
+<p class="hint">假设集群允许抢占并可从检查点恢复，每次开销设为 300 秒。中断量统计已执行的区段，不能直接换算为损失。</p>
+<div class="controls"><label>调度配置<select id="base"><option value="joint_kai">动态回填 · 借入 50% / 借出 75%</option><option value="joint_unlim">动态回填 · 借入不限 / 借出 100%</option><option value="fit_unlim">Fit · 借入不限 / 借出 100%</option></select></label>
+<label>验证期范围<select id="subset"><option value="all">全部四个集群</option><option value="excl">去除 Saturn</option></select></label></div>
+<div id="reclaimTable" aria-live="polite"></div>
+<p class="caption">单段按本次运行的 GPU 秒选择，累计按跨段 GPU 秒选择。超过阈值后按标注的方式回退。绿色行由开发期选定。关闭排空保护的行仅作负对照。</p>
+</article></section>
+<section id="audit" role="tabpanel" aria-labelledby="t3" hidden>
+<div class="hero" id="checks"></div>
+<div class="grid"><article class="card"><div class="row"><h2>C++17 单次决策延迟</h2><div class="seg" id="compiler"><button aria-pressed="true">GCC</button><button aria-pressed="false">Clang</button></div></div>
+<p class="hint">单位为纳秒。单头文件策略库的本机微基准，每项 20,000 组，每组 8 次决策。</p>
+<div id="bench" aria-live="polite"></div>
+<p class="caption">结果只涵盖单个策略函数，不含排队、网络和集群调度器开销。不同机器与编译设置会影响测量值。</p>
+</article>
+<aside class="card"><h2>逐动作复核</h2><p class="hint">来自 KTH 和 Venus 的 7 个场景，重复回放按作业次统计。</p><div class="dl" id="parity"></div></aside>
+<article class="card wide"><h2>独立审计与复核范围</h2><div id="facts" class="note"></div></article></div></section>
+<noscript>请在浏览器中启用 JavaScript 查看本地数据。</noscript></main>
+<footer><span>RouteLab　/　SHADOW-04</span><span>观察窗内累计等待 · 未启动作业计至窗口末尾 · 本地离线模拟</span></footer>
+<script>
+"use strict";
+const D=%%DATA%%;
+const records=D.grid.map(row=>{
+  const r=Object.fromEntries(D.columns.map((field,i)=>[field,row[i]]));
+  r.picked=Object.values(D.selected).includes(r.name);
+  for(const k of ["all","stable","drift","excl"]){
+    const seconds=r[k+"_wait_s"];
+    r[k]={test_n:D.jobs[k],total_wait_h:seconds/3600,harmed_over_1h:r[k+"_over_hour"],
+       max_harm_h:r[k+"_max_harm_h"],interrupted_gpu_h:r[k+"_interrupted_gpu_h"],
+       reclaims:r[k+"_reclaims"],permanent_orphans:r[k+"_orphans"],worse_jobs:r[k+"_delayed"],
+       saved_pct_vs_fifo:100*(1-seconds/D.fitWait)};
+  }
+  return r;
+});
+D.anchor=records.filter(r=>r.mode===null);
+D.borrow=records.filter(r=>r.name.startsWith("h1_"));
+D.reclaim=records.filter(r=>r.name.startsWith("h2_"));
+const $=id=>document.getElementById(id);
+const fmt=(n,d=0)=>n.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=n=>(n>0?"+":"")+fmt(n,2)+"%";
+const color=n=>n<0?"neg":n>0?"pos":"flat";
+const signed=n=>'<b class="'+color(n)+'">'+pct(n)+'</b>';
+const hero=(id,items)=>{$(id).innerHTML=items.map(([label,value,unit,note,c])=>
+  '<div><span>'+label+'</span><b class="'+(c||"")+'">'+value+'</b><i>'+unit+'</i><small>'+note+'</small></div>').join("")};
+const dl=items=>items.map(([l,v])=>"<div><span>"+l+"</span><b>"+v+"</b></div>").join("");
+function table(headers,rows,stack=false){
+  return '<table class="'+(stack?"stack":"")+'"><thead><tr>'+headers.map(s=>'<th scope="col">'+s+'</th>').join("")+
+    '</tr></thead><tbody>'+rows.map(([cells,picked])=>'<tr class="'+(picked?"picked":"")+'">'+cells.map((v,i)=>
+    '<td data-label="'+headers[i]+'">'+v+'</td>').join("")+'</tr>').join("")+'</tbody></table>';
+}
+const tabs=[...document.querySelectorAll('[role=tab]')];
+function activate(index){
+  tabs.forEach((b,i)=>{b.setAttribute("aria-selected",i===index);b.tabIndex=i===index?0:-1;
+    $(b.getAttribute("aria-controls")).hidden=i!==index});
+}
+tabs.forEach((b,i)=>{
+  b.onclick=()=>activate(i);
+  b.onkeydown=e=>{
+    const target={ArrowRight:(i+1)%4,ArrowLeft:(i+3)%4,Home:0,End:3}[e.key];
+    if(target!==undefined){e.preventDefault();activate(target);tabs[target].focus()}
+  };
+});
+function segment(id,fn){
+  const buttons=[...$(id).querySelectorAll("button")];
+  buttons.forEach((b,i)=>b.onclick=()=>{
+    buttons.forEach(v=>v.setAttribute("aria-pressed",v===b));fn(i)
+  });
+}
+activate(0);
+const t=D.totals;
+hero("primary",[
+  ["按轨迹选策略 · 验证期总等待",fmt(t.aggregate_oot_wait_h/10000,2),"万作业小时","七条轨迹中，"+D.traces.filter(r=>r.gated).length+" 条启用动态回填"],
+  ["对比统一动态回填",pct(t.aggregate_oot_vs_dyn_bf_only_pct),"","少等 "+fmt(t.aggregate_oot_dyn_bf_only_wait_h-t.aggregate_oot_wait_h)+" 作业小时","down"],
+  ["对比始终使用 Fit",pct(t.aggregate_oot_vs_fit_pct),"","多等 "+fmt(t.aggregate_oot_wait_h-t.aggregate_oot_fit_wait_h)+" 作业小时","up"]
+]);
+let period="oot";
+function detail(idx){
+  const r=D.traces[idx],e=r.parts;
+  $("chart").querySelectorAll("button").forEach((b,i)=>b.setAttribute("aria-pressed",i===idx));
+  $("detail").innerHTML='<div class="row"><span class="eyebrow">TRACE / 0'+(idx+1)+'</span><small>验证期选用 '+(r.gated?'动态回填':'Fit')+
+    '</small></div><h2>'+r.label+'</h2><div class="pair"><small>开发期</small>'+signed(r.dev)+'<span>→</span><small>验证期</small>'+signed(r.oot)+'</div>'+
+    '<p class="hint">统一动态回填相对 Fit 的总等待变化</p><div class="dl">'+dl([
+      ["验证期 Fit",fmt(r.fit,2)+" h"],["统一动态回填",fmt(r.fixed,2)+" h"],["按开发期选择",fmt(r.gate,2)+" h"]
+    ])+'</div><p class="rule">'+(r.gated?(r.oot>0?"开发期达标，验证期却比 Fit 多等 "+fmt(r.gate-r.fit)+" 小时。":"开发期达标，验证期比 Fit 少等 "+fmt(r.fit-r.gate)+" 小时。"):
+    "开发期未达到选用条件，沿用 Fit。"+(r.oot>0?"验证期避开 "+fmt(r.fixed-r.fit)+" 小时额外等待。":"验证期错过 "+fmt(r.fit-r.fixed)+" 小时潜在改善。"))+'</p>'+
+    (e?'<h3>验证期额外等待拆解</h3><div class="dl">'+dl([
+      ["改变排序",fmt(e.ranking_axis_gk2_minus_easy_med_h)+" h"],
+      ["改变初始工时预测",fmt(e.init_underpred_easy_med_minus_p90_h)+" h"],
+      ["其余预约差异",fmt(e.residual_easy_p90_minus_fit_h)+" h"]
+    ])+'</div><p class="caption">按固定替换顺序计算。负值表示抵消了部分额外等待。</p>':
+    '<p class="caption">按开发期选择后，验证期等待 P99 为 '+fmt(r.p99/3600,2)+' 小时，'+fmt(r.missed)+' 个作业至截点未启动。</p>');
+}
+function chart(){
+  const dev=period==="dev", scale=Math.max(...D.traces.map(r=>Math.abs(r[period])));
+  $("chart").innerHTML='<div class="line col"><span>轨迹</span><span>动态回填 vs Fit</span><span>统一回填</span><span>按轨迹选</span></div>'+
+    D.traces.map((r,i)=>{
+      const n=r[period],width=Math.abs(n)*100/scale;
+      return '<button class="line" aria-pressed="false"><b>'+r.label+'</b><svg viewBox="0 0 100 12" aria-hidden="true" preserveAspectRatio="none">'+
+        '<rect y="3" width="100" height="6" rx="1.7" fill="#edf1ef"/><rect y="3" width="'+width+'" height="6" rx="1.7" fill="'+(n<0?"#118671":"#d67642")+'"/></svg>'+
+        signed(n)+signed(dev?(r.gated?r.dev:0):r.delta)+'</button>'
+    }).join("");
+  $("chart").querySelectorAll("button").forEach((b,i)=>b.onclick=()=>detail(i));
+  detail(0);
+}
+segment("period",i=>{period=i?"oot":"dev";chart()});chart();
+
+const anchor=name=>D.anchor.find(a=>a.name===name);
+const ref=anchor("fit_unlim_b10"),base=anchor("fifo_baseline");
+const bc50=D.borrow.find(r=>r.name==="h1_fit_bc50_lc100_fl0");
+const harm=r=>fmt(r.harmed_over_1h);
+const wait=r=>fmt(r.total_wait_h??r.wait_h,2);
+hero("quotaHead",[
+  ["Fit · 全局借用预算 10%",fmt(ref.all.test_n),"个作业","四个 GPU 集群 · 验证期 61 个队列"],
+  ["对比零借用 · 总等待",pct(-ref.all.saved_pct_vs_fifo),"",fmt(ref.all.total_wait_h)+" 作业小时","down"],
+  ["多等超过 1 小时",harm(ref.all),"个作业","共 "+fmt(ref.all.worse_jobs)+" 个作业延后","up"]
+]);
+$("split").innerHTML=["all","stable","drift"].map((s,i)=>dl([
+  [["全部 61 队列","稳定 44 队列","漂移 17 队列"][i],harm(ref[s])+" → "+harm(bc50[s])+" 件"]
+])).join("");
+$("pickNote").textContent="开发期没有正下限方案满足等待增幅不超过 3% 的要求。按预设回退规则，Fit 入选方案为借入和借出各 100%、下限 64 卡。";
+function quota(){
+  const mode=$("mode").value,s=$("scope").value,bc=parseInt($("bc").value),lc=parseInt($("lc").value);
+  const rows=D.borrow.filter(r=>r.mode===mode&&r.bc===bc&&r.lc===lc).sort((a,b)=>a.floor-b.floor);
+  const id=mode+(lc===75?(mode.endsWith("dynbf")?"_lc75_b10":"_unlim_lc75_b10"):"_unlim_b10");
+  const refRow=anchor(id);
+  $("floorTable").innerHTML=table(["借入下限","总等待 (h)","延后 >1h","最长延后 (h)"],
+    [base,refRow,...rows].map((r,i)=>[[i===0?"零借用 Fit":i===1?"不限":r.floor+" 卡",wait(r[s]),harm(r[s]),fmt(r[s].max_harm_h,2)],r.picked]))+
+    '<p class="note">当前样本 <b>'+fmt(refRow[s].test_n)+'</b> 个作业。'+(rows.some(r=>r.picked)?"绿色行是按开发期回退规则选出的配置。":"")+'</p>';
+}
+["mode","scope","bc","lc"].forEach(k=>$(k).onchange=quota);quota();
+function reclaim(){
+  const rows=D.reclaim.filter(r=>r.mode===$("base").value),s=$("subset").value;
+  const champ=rows.find(r=>r.picked)[s],lifo=rows[0][s];
+  hero("reclaimHead",[
+    ["开发期选定 · 累计 2D-LAS",fmt(champ.interrupted_gpu_h,2),"GPU·h","被打断的算力 · LIFO 为 "+fmt(lifo.interrupted_gpu_h,2)],
+    ["多等超过 1 小时",harm(champ),"个作业","LIFO 为 "+harm(lifo)+" 个作业",champ.harmed_over_1h>lifo.harmed_over_1h?"up":"down"],
+    ["永久未恢复",fmt(champ.permanent_orphans),"个作业","开启排空保护 · "+fmt(champ.reclaims)+" 次回收"]
+  ]);
+  function name(r){
+    if(!r.safe)return "LIFO · 无排空保护";
+    if(r.victim==="kueue_lifo")return "LIFO";
+    if(r.victim==="kueue_drs")return "DRS";
+    return (r.victim.endsWith("_cum")?"累计":"单段")+" · "+(!r.cap?"无限制":r.cap+" GPU·h / "+(r.fallback==="lifo"?"LIFO":"最少工作量"));
+  }
+  $("reclaimTable").innerHTML=table(["回收规则","总等待 (h)","延后 >1h","中断 (GPU·h)","未恢复"],
+    rows.map(r=>[[name(r),wait(r[s]),harm(r[s]),fmt(r[s].interrupted_gpu_h,2),r[s].permanent_orphans],r.picked]),true);
+}
+["base","subset"].forEach(k=>$(k).onchange=reclaim);reclaim();
+const a=D.checks,p=D.parity,g=D.safety;
+hero("checks",[
+  ["联合核独立审计",a.batches_all_invariants_passed+" / "+a.batches_total,"批",fmt(a.unique_cluster_policy_scenarios)+" 个场景 · "+fmt(a.batch_policy_checks_total)+" 次策略检查"],
+  ["双编译器输出一致",fmt(a.live_gcc_clang_files_verified),"份","GCC 13 与 Clang 18 逐字节比对","down"],
+  ["自适应策略",fmt(D.adaptive),"个场景","175 个配置 × 4 集群 × 3 组样本"]
+]);
+$("parity").innerHTML=dl([["一致场景",p.scenarios.filter(r=>r.exact_action_parity_vs_joint_gcc).length+" / "+p.scenarios.length],
+  ["累计作业次",fmt(p.total_jobs_verified)],["抢占",fmt(p.total_preemptions_verified)],["动态续期",fmt(p.total_extensions_verified)]]);
+function bench(i){
+  const times=D.latency[i?"clang":"gcc"];
+  const keys={kueue_borrow_gate_25vc:"借用准入 · 25 队列",k2_rank_64:"K2 排序 · 64 项",kai_drain_safe_reclaim_16:"排空回收 · 16 项",dynamic_bf_choose_64:"动态回填 · 64 项"};
+  $("bench").innerHTML=table(["策略函数","P50","P95","P99"],Object.entries(keys).map(([k,l])=>[[l,...["p50_ns","p95_ns","p99_ns"].map(f=>fmt(times[k][f]))]]));
+}
+segment("compiler",bench);bench(0);
+$("facts").innerHTML='<p><b>排空保护</b>　在 '+g.ds1_policy_checks+' 次开启保护的检查中，抢占后永久未恢复的作业为 '+g.ds1_permanent_orphans+'。关闭保护的负对照中，Venus 出现了未恢复作业。</p>'+
+ '<p><b>复核范围</b>　上表为历史实验汇总。下载仓库后可复算等待差额、核对分组、编译策略库并运行合成测试。原始生产轨迹与逐作业明细不随仓库分发。</p>';
+document.documentElement.dataset.ready="true";
+</script></body></html>
